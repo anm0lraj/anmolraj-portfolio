@@ -11,7 +11,7 @@ export const profile = {
   experienceRole: 'Product/UX Designer',
   experience: '2.5+ years',
   company: 'Ramco Systems',
-  location: 'Chennai, India',
+  location: 'Bangalore, India (hybrid)',
   education: {
     school: 'SASTRA University',
     degree: 'B.E. in Computer Science Engineering',
