@@ -177,13 +177,12 @@ export const projects: Project[] = [
     ],
     context: [
       'RXD is the design system I contributed to at Ramco Systems.',
-      'My work started with component design, usage guidelines and accessibility in Figma. As the team’s tools moved from Figma to Lovable and then to Claude, I built a documentation portal with Claude that brings every component in the package, its guidance and its versions into one place.',
+      'My work started with component design, usage guidelines and accessibility in Figma. I then built a documentation portal with Claude that brings every component in the package, its guidance and its versions into one place.',
       'For the last few months, component updates have happened in the portal instead of in Figma.',
     ],
     evolution: [
-      { stage: 'Then', tool: 'Figma', body: 'Components designed, documented and updated in Figma files.' },
-      { stage: 'Next', tool: 'Lovable', body: 'The team moved to Lovable to explore and build faster.' },
-      { stage: 'Now', tool: 'Claude', body: 'Work happens fully with Claude, and components are updated through the RXD portal.' },
+      { stage: 'Before', tool: 'Figma', body: 'Components were designed, documented and updated in Figma.' },
+      { stage: 'Now', tool: 'RXD portal', body: 'Built with Claude. Components are explored, upgraded and versioned in one place.' },
     ],
     problem: [
       'A design system needs more than a collection of components.',

@@ -41,6 +41,19 @@ import { about, capabilities, contact, experience, placeholders, profile } from 
     </div>
   </section>
 
+  <section class="about-block container" aria-labelledby="tools-title" data-reveal>
+    <h2 id="tools-title" class="block-title" data-reveal-child>How my design tools changed</h2>
+    <ol class="block-body shift" role="list">
+      {about.toolShift.map((t, i) => (
+        <li data-reveal-child class:list={{ current: i === about.toolShift.length - 1 }}>
+          <span class="shift-stage">{t.stage}</span>
+          <span class="shift-tool">{t.tool}</span>
+          <span class="shift-body">{t.body}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
   <section class="about-block container" aria-labelledby="edu-title" data-reveal>
     <h2 id="edu-title" class="block-title" data-reveal-child>Education</h2>
     <div class="block-body entry" data-reveal-child>
@@ -139,6 +152,41 @@ import { about, capabilities, contact, experience, placeholders, profile } from 
     font-weight: var(--weight-medium);
   }
 
+  .shift {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shift li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+    padding-top: var(--space-md);
+    border-top: 2px solid var(--color-rule-strong);
+  }
+
+  .shift li.current {
+    border-top-color: var(--color-accent);
+  }
+
+  .shift-stage {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .shift-tool {
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.015em;
+  }
+
+  .shift-body {
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+  }
+
   .sub {
     margin-top: var(--space-lg);
     font-size: var(--text-body);
@@ -167,6 +215,7 @@ import { about, capabilities, contact, experience, placeholders, profile } from 
   @media (max-width: 56rem) {
     .about-hero,
     .about-block,
+    .shift,
     .cap-list > div {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-md);

@@ -91,6 +91,12 @@ export const about = {
     'I’m Anmol, a Product Designer with an engineering background and 2.5+ years of experience at Ramco Systems. I work across enterprise UX, design systems, and AI-assisted experiences.',
     'My engineering education helps me understand implementation constraints and collaborate closely with developers. My design practice focuses on making complex workflows clearer, building reusable patterns, and creating experiences that work beyond the screen.',
   ],
+  /** How Anmol's design tools changed over time (design work in general, not RXD). */
+  toolShift: [
+    { stage: 'Started with', tool: 'Figma', body: 'Design work in Figma.' },
+    { stage: 'Then', tool: 'Lovable', body: 'Moved design work to Lovable.' },
+    { stage: 'Now', tool: 'Claude', body: 'Designing fully with Claude.' },
+  ],
   /** Broader Ramco work, from the chat context. Not featured as case studies. */
   otherWork: [
     'HRP modernization: payroll inputs, SPOC and FC app screens, bulk data upload',
