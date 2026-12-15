@@ -78,7 +78,7 @@ export const capabilities = [
   },
   {
     group: 'Design & build tools',
-    items: ['Figma', 'Framer', 'HTML', 'CSS', 'JavaScript'],
+    items: ['Figma', 'Framer', 'HTML', 'CSS', 'JavaScript', 'React'],
   },
   {
     group: 'AI-assisted workflow',
