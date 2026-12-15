@@ -40,6 +40,8 @@ export interface Project {
   reflection: string;
   /** Words drawn in the card's typographic placeholder. Real project vocabulary, not UI. */
   cardVisual: { caption: string; items: string[] };
+  /** How the way of working changed over time, shown as a short sequence in Context. */
+  evolution?: { stage: string; tool: string; body: string }[];
   /** Renders a labelled conceptual diagram (AI-Assisted ERP only). */
   conceptDiagram?: boolean;
   seoDescription: string;
@@ -175,7 +177,13 @@ export const projects: Project[] = [
     ],
     context: [
       'RXD is the design system I contributed to at Ramco Systems.',
-      'My work started with component design, usage guidelines and accessibility. It grew into building a documentation portal with Claude that brings every component in the package, its guidance and its versions into one place.',
+      'My work started with component design, usage guidelines and accessibility in Figma. As the team’s tools moved from Figma to Lovable and then to Claude, I built a documentation portal with Claude that brings every component in the package, its guidance and its versions into one place.',
+      'For the last few months, component updates have happened in the portal instead of in Figma.',
+    ],
+    evolution: [
+      { stage: 'Then', tool: 'Figma', body: 'Components designed, documented and updated in Figma files.' },
+      { stage: 'Next', tool: 'Lovable', body: 'The team moved to Lovable to explore and build faster.' },
+      { stage: 'Now', tool: 'Claude', body: 'Work happens fully with Claude, and components are updated through the RXD portal.' },
     ],
     problem: [
       'A design system needs more than a collection of components.',
@@ -255,6 +263,7 @@ export const projects: Project[] = [
     outcomes: [
       'Contributed new and improved components to RXD.',
       'Built a single place for components, guidelines, technical documentation and versions.',
+      'Moved component updates from Figma to the portal, where they have happened for the last few months.',
       'Designed an AI-assisted upgrade flow that keeps developers in control of every change.',
       'Standardised colour tokens against the palette.',
       'Shared accessibility knowledge with the design team.',
