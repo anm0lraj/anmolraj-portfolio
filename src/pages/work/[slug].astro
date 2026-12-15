@@ -392,7 +392,8 @@ const sections = [
   }
 
   /* Five areas: the first leads full width, the other four pair up */
-  .solution:first-child {
+  .solution:first-child,
+  .solution:last-child:nth-child(even) {
     grid-column: 1 / -1;
   }
 

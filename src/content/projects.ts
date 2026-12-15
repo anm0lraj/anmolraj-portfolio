@@ -278,7 +278,7 @@ export const projects: Project[] = [
     glance: [
       { label: 'Product', value: 'ERP workflows (Ramco Systems)' },
       { label: 'Role', value: 'Product/UX Designer' },
-      { label: 'Scope', value: 'Conversational UX patterns, guided tasks, AI-assisted prototyping' },
+      { label: 'Scope', value: 'Conversational UX patterns, guided tasks, AI-assisted design and prototyping' },
       { label: 'Status', value: 'Design exploration' },
       { label: 'Timeline', value: null },
     ],
@@ -295,6 +295,7 @@ export const projects: Project[] = [
       'Researched and designed conversational UX patterns.',
       'Considered how guided interactions could complement traditional interfaces.',
       'Used AI-enabled design tools, including Lovable, to explore and accelerate design work.',
+      'More recently, used Claude to create aviation application designs from Ramco’s existing components, patterns and layouts.',
       'Considered how AI assistance could fit within enterprise product constraints.',
     ],
     constraints: [
@@ -349,6 +350,11 @@ export const projects: Project[] = [
         title: 'Review and confirmation',
         body: 'The moment before a consequential action, with the option to edit or cancel.',
         assetNote: 'Confirmation and recovery states',
+      },
+      {
+        title: 'AI-assisted design for aviation',
+        body: 'Recent work: using Claude to create aviation application designs that stay within Ramco’s components, patterns and layouts.',
+        assetNote: 'Aviation application design created with Claude, sanitized',
       },
       {
         title: 'Switching between assisted and manual',

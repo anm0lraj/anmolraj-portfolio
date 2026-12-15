@@ -57,8 +57,15 @@ import { capabilities, experience, hero, profile } from '../content/site';
     <div class="container experience-grid" data-reveal>
       <div data-reveal-child>
         <h2 id="experience-title">{experience.company}</h2>
-        <p class="experience-meta">{experience.role}, {experience.duration}</p>
-        <p class="experience-meta muted">{profile.location}</p>
+        <p class="experience-meta">{experience.duration}, {profile.location}</p>
+        <ol class="timeline" role="list">
+          {experience.timeline.map((t) => (
+            <li>
+              <span class="tl-role">{t.role}</span>
+              <span class="muted">{t.period}</span>
+            </li>
+          ))}
+        </ol>
       </div>
       <ul class="rule-list experience-list" role="list">
         {experience.points.map((point) => <li data-reveal-child>{point}</li>)}
@@ -203,9 +210,27 @@ import { capabilities, experience, hero, profile } from '../content/site';
     font-weight: var(--weight-medium);
   }
 
-  .experience-meta + .experience-meta {
-    margin-top: var(--space-2xs);
-    font-weight: var(--weight-regular);
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-lg) 0 0;
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .timeline li {
+    display: grid;
+    padding-left: var(--space-md);
+    border-left: 2px solid var(--color-rule-strong);
+    font-size: var(--text-meta);
+  }
+
+  .timeline li:first-child {
+    border-left-color: var(--color-accent);
+  }
+
+  .tl-role {
+    font-weight: var(--weight-medium);
   }
 
   .experience-list {

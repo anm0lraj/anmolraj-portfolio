@@ -9,7 +9,7 @@ export const profile = {
   name: 'Anmol Raj',
   role: 'Product Designer',
   experienceRole: 'Product/UX Designer',
-  experience: '2+ years',
+  experience: '2.5+ years',
   company: 'Ramco Systems',
   location: 'Chennai, India',
   education: {
@@ -25,7 +25,7 @@ export const hero = {
   eyebrow: 'Product designer · Enterprise UX · Systems',
   headline: 'Designing complex products into clear, scalable experiences.',
   intro:
-    'I’m a Product Designer with 2+ years of experience working across enterprise products, design systems, and AI-assisted workflows. I enjoy simplifying complex business processes and connecting thoughtful UX with practical implementation.',
+    'I’m a Product Designer with 2.5+ years of experience working across enterprise products, design systems, and AI-assisted workflows. I enjoy simplifying complex business processes and connecting thoughtful UX with practical implementation.',
 };
 
 export const contact: {
@@ -53,11 +53,16 @@ export const placeholders = {
 export const experience = {
   company: 'Ramco Systems',
   role: 'Product/UX Designer',
-  duration: '2+ years',
+  duration: '2.5+ years',
+  /** Joined mid-March 2024 as an intern, full time after four months. */
+  timeline: [
+    { period: 'Jul 2024 to present', role: 'Product/UX Designer, full time' },
+    { period: 'Mar 2024 to Jul 2024', role: 'UX Design Intern' },
+  ],
   points: [
     'Enterprise products across SRP, HRP, ERP and Logistics',
     'Contributions to the RXD Design System',
-    'AI-assisted design exploration',
+    'AI-assisted design, including aviation application designs created with Claude',
     'Cross-functional collaboration and mentoring',
   ],
 };
@@ -83,7 +88,7 @@ export const capabilities = [
 
 export const about = {
   intro: [
-    'I’m Anmol, a Product Designer with an engineering background and 2+ years of experience at Ramco Systems. I work across enterprise UX, design systems, and AI-assisted experiences.',
+    'I’m Anmol, a Product Designer with an engineering background and 2.5+ years of experience at Ramco Systems. I work across enterprise UX, design systems, and AI-assisted experiences.',
     'My engineering education helps me understand implementation constraints and collaborate closely with developers. My design practice focuses on making complex workflows clearer, building reusable patterns, and creating experiences that work beyond the screen.',
   ],
   /** Broader Ramco work, from the chat context. Not featured as case studies. */
@@ -91,7 +96,8 @@ export const about = {
     'HRP modernization: payroll inputs, SPOC and FC app screens, bulk data upload',
     'Logistics: resource and vehicle masters, a division, location and role side drawer',
     'Optiverse: Figma design and a Framer website for AI-driven cement process optimization',
-    'Payroll compliance pages, Ramco Cements mobile screens and aviation pages',
+    'Aviation: application designs created with Claude, using Ramco’s components, patterns and layouts',
+    'Payroll compliance pages, Ramco Cements mobile screens and other aviation pages',
     'Design-team knowledge sessions and support for new members',
   ],
 };

@@ -21,8 +21,16 @@ import { about, capabilities, contact, experience, placeholders, profile } from 
     <div class="block-body">
       <div class="entry" data-reveal-child>
         <h3>{experience.company}</h3>
-        <p class="muted">{experience.role}, {experience.duration}, {profile.location}</p>
+        <p class="muted">{experience.duration}, {profile.location}</p>
       </div>
+      <dl class="tl" data-reveal-child>
+        {experience.timeline.map((t) => (
+          <div>
+            <dt>{t.role}</dt>
+            <dd class="muted">{t.period}</dd>
+          </div>
+        ))}
+      </dl>
       <ul class="rule-list" role="list">
         {experience.points.map((p) => <li data-reveal-child>{p}</li>)}
       </ul>
@@ -116,6 +124,19 @@ import { about, capabilities, contact, experience, placeholders, profile } from 
 
   .entry p {
     margin-top: var(--space-2xs);
+  }
+
+  .tl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-md);
+    padding-block: var(--space-sm);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .tl dt {
+    font-weight: var(--weight-medium);
   }
 
   .sub {
