@@ -60,7 +60,7 @@ export const experience = {
     { period: 'Mar 2024 to Jul 2024', role: 'UX Design Intern' },
   ],
   points: [
-    'Enterprise products across SRP, HRP, ERP and Logistics',
+    'Enterprise products across SRP, HRP, ERP, Logistics and Aviation',
     'RXD Design System: components, colour tokens and a documentation portal',
     'AI-assisted design, including aviation application designs created with Claude',
     'Cross-functional collaboration and mentoring',
