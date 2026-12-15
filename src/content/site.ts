@@ -61,7 +61,7 @@ export const experience = {
   ],
   points: [
     'Enterprise products across SRP, HRP, ERP and Logistics',
-    'Contributions to the RXD Design System',
+    'RXD Design System: components, colour tokens and a documentation portal',
     'AI-assisted design, including aviation application designs created with Claude',
     'Cross-functional collaboration and mentoring',
   ],
