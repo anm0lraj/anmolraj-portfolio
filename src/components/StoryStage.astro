@@ -1,0 +1,237 @@
+---
+/**
+ * The home page's story: real project vocabulary starts scattered ("complex")
+ * and settles into three ordered lists ("clear") as the visitor scrolls.
+ * Without JavaScript, or with reduced motion, it renders in its final, ordered state.
+ */
+const groups = [
+  {
+    label: 'Workflows',
+    project: 'SRP',
+    items: ['Employee Management', 'Timesheets', 'Attendance & Overtime', 'Billing Consolidation', 'Bulk Invoice Generation', 'Applicant Management'],
+  },
+  {
+    label: 'Systems',
+    project: 'RXD',
+    items: ['Anatomy', 'Variants', 'States', 'Usage guidelines', 'Accessibility'],
+  },
+  {
+    label: 'Assistance',
+    project: 'AI-Assisted ERP',
+    items: ['Ask', 'Suggest', 'Review', 'Confirm', 'Continue manually'],
+  },
+];
+
+const chapters = [
+  { head: 'Enterprise products arrive tangled.', body: 'Many modules, dense records and actions with real consequences.' },
+  { head: 'I start by finding the structure.', body: 'Workflows mapped end to end, before any single screen.' },
+  { head: 'Then I make it repeatable.', body: 'Patterns, components and guidance that help a product feel like one.' },
+];
+
+// Deterministic scatter so the server render and every visit match.
+let seed = 7;
+const rand = () => {
+  seed = (seed * 9301 + 49297) % 233280;
+  return seed / 233280;
+};
+// Each column drifts inward so nothing crosses the copy or the page edge.
+const xRange = [[-40, 300], [-220, 220], [-320, 40]];
+const scatter = (g: number) => {
+  const [lo, hi] = xRange[g];
+  return {
+    x: Math.round(lo + rand() * (hi - lo)),
+    y: Math.round((rand() - 0.5) * 360),
+    r: Math.round((rand() - 0.5) * 30),
+    o: (0.35 + rand() * 0.65).toFixed(2),
+  };
+};
+---
+
+<section class="story" data-story aria-labelledby="story-title">
+  <div class="story-sticky">
+    <div class="container story-grid">
+      <div class="story-copy">
+        <h2 id="story-title" class="visually-hidden">How I approach complex products</h2>
+        <ol class="chapters" role="list">
+          {chapters.map((c, i) => (
+            <li class="chapter" data-chapter={i}>
+              <p class="chapter-head">{c.head}</p>
+              <p class="chapter-body">{c.body}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="story-progress" aria-hidden="true"><span data-story-bar></span></div>
+      </div>
+
+      <div class="story-field" aria-label="Areas of my work, grouped by project">
+        {groups.map((g, gi) => (
+          <div class="group">
+            <p class="group-label" data-group-label>
+              <span>{g.label}</span>
+              <span class="group-project">{g.project}</span>
+            </p>
+            <ul class="group-items" role="list">
+              {g.items.map((item) => {
+                const s = scatter(gi);
+                return (
+                  <li data-story-item data-x={s.x} data-y={s.y} data-r={s.r} data-o={s.o}>
+                    {item}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story {
+    position: relative;
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    background: var(--color-surface);
+  }
+
+  .story-sticky {
+    padding-block: var(--space-3xl);
+  }
+
+  .story-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .chapters {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .chapter-head {
+    font-size: var(--text-h2);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.022em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .chapter-body {
+    margin-top: var(--space-sm);
+    color: var(--color-muted);
+    max-width: 34ch;
+  }
+
+  .story-progress {
+    display: none;
+  }
+
+  .story-field {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .group-label {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-ink);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+  }
+
+  .group-project {
+    font-weight: var(--weight-regular);
+    color: var(--color-muted);
+  }
+
+  .group-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .group-items li {
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--color-rule-strong);
+    font-size: clamp(0.9375rem, 0.85rem + 0.3vw, 1.0625rem);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+  }
+
+  /* ---- Pinned, scroll-driven version (enabled by script on wide screens with motion allowed) ---- */
+  :global(html.motion-ok) .story[data-pinned] {
+    height: 300vh;
+  }
+
+  :global(html.motion-ok) .story[data-pinned] .story-sticky {
+    position: sticky;
+    top: var(--nav-height);
+    min-height: calc(100vh - var(--nav-height));
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-xl);
+  }
+
+  :global(html.motion-ok) .story[data-pinned] .chapters {
+    display: grid;
+    grid-template-areas: 'stack';
+  }
+
+  :global(html.motion-ok) .story[data-pinned] .chapter {
+    grid-area: stack;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  :global(html.motion-ok) .story[data-pinned] .chapter[data-chapter='0'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global(html.motion-ok) .story[data-pinned] .story-progress {
+    display: block;
+    margin-top: var(--space-xl);
+    height: 2px;
+    background: var(--color-rule-strong);
+    max-width: 240px;
+  }
+
+  :global(html.motion-ok) .story[data-pinned] .story-progress span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  :global(html.motion-ok) .story[data-pinned] [data-story-item] {
+    will-change: transform;
+    border-bottom-color: color-mix(in srgb, var(--color-rule-strong) calc(var(--settle, 0) * 100%), transparent);
+  }
+
+  :global(html.motion-ok) .story[data-pinned] [data-group-label] {
+    opacity: var(--settle, 0);
+  }
+
+  @media (max-width: 56rem) {
+    .story-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .story-field {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+  }
+</style>

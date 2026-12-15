@@ -1,0 +1,512 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AssetSlot from '../../components/AssetSlot.astro';
+import ConceptDiagram from '../../components/ConceptDiagram.astro';
+import Fill from '../../components/Fill.astro';
+import { projects, type Project } from '../../content/projects';
+import { placeholders } from '../../content/site';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: projects[(i - 1 + projects.length) % projects.length],
+      next: projects[(i + 1) % projects.length],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project;
+  next: Project;
+}
+
+const { project, prev, next } = Astro.props;
+
+const sections = [
+  { id: 'context', label: 'Context' },
+  { id: 'problem', label: 'Problem space' },
+  { id: 'role', label: 'My role' },
+  { id: 'constraints', label: 'Constraints' },
+  { id: 'approach', label: project.conceptDiagram ? 'Design principles' : 'Approach' },
+  { id: 'decisions', label: 'Key decisions' },
+  { id: 'solution', label: 'Solution' },
+  { id: 'outcomes', label: 'Outcomes' },
+];
+---
+
+<BaseLayout title={project.title} description={project.seoDescription} ogType="article">
+  <div class="read-progress" aria-hidden="true"><span data-read-progress></span></div>
+
+  <header class="cs-hero container">
+    <p class="cs-crumb" data-hero-line><a href="/#work">Selected work</a> <span aria-hidden="true">/</span> {project.number}</p>
+    <h1 class="cs-title" data-hero-line>{project.title}</h1>
+    <p class="cs-summary" data-hero-line>{project.summary}</p>
+    {project.status && (
+      <p class="cs-status" data-hero-line>
+        <strong>{project.status.label}.</strong> {project.status.note}
+      </p>
+    )}
+
+    <dl class="glance" data-hero-line>
+      {project.glance.map((g) => (
+        <div>
+          <dt>{g.label}</dt>
+          <dd>{g.value ?? <Fill text={placeholders.timeline} />}</dd>
+        </div>
+      ))}
+    </dl>
+  </header>
+
+  <div class="cs-cover container" data-reveal>
+    <AssetSlot note={`Cover image for ${project.title}: an approved, sanitized hero visual`} ratio="21 / 9" />
+  </div>
+
+  <div class="cs-body container">
+    <nav class="toc" aria-label="On this page">
+      <ol data-toc role="list">
+        {sections.map((s, i) => (
+          <li><a href={`#${s.id}`}><span class="toc-n">{String(i + 1).padStart(2, '0')}</span>{s.label}</a></li>
+        ))}
+      </ol>
+    </nav>
+
+    <article class="cs-article">
+      <section id="context" class="cs-section" data-reveal>
+        <h2>Context</h2>
+        <div class="prose">{project.context.map((p) => <p>{p}</p>)}</div>
+      </section>
+
+      <section id="problem" class="cs-section" data-reveal>
+        <h2>Problem space</h2>
+        <p class="statement">{project.problem[0]}</p>
+        <div class="prose">{project.problem.slice(1).map((p) => <p>{p}</p>)}</div>
+      </section>
+
+      <section id="role" class="cs-section" data-reveal>
+        <h2>My role and contribution</h2>
+        <ul class="rule-list" role="list">
+          {project.role.map((r) => <li data-reveal-child>{r}</li>)}
+        </ul>
+      </section>
+
+      <section id="constraints" class="cs-section" data-reveal>
+        <h2>Constraints and considerations</h2>
+        <ul class="constraints" role="list">
+          {project.constraints.map((c) => <li data-reveal-child>{c}</li>)}
+        </ul>
+      </section>
+
+      <section id="approach" class="cs-section" data-reveal>
+        <h2>{project.conceptDiagram ? 'Design principles' : 'Design approach'}</h2>
+        <ol class="steps" role="list">
+          {project.approach.map((a, i) => (
+            <li data-reveal-child><span class="step-n">{String(i + 1).padStart(2, '0')}</span><span>{a}</span></li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="decisions" class="cs-section" data-reveal>
+        <h2>Key design decisions</h2>
+        <div class="decisions">
+          {project.decisions.map((d) => (
+            <div class="decision" data-reveal-child>
+              <h3>{d.title}</h3>
+              <p class="muted">{d.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="solution" class="cs-section">
+        <h2 data-reveal>Solution walkthrough</h2>
+        {project.conceptDiagram && (
+          <div class="concept" data-reveal>
+            <ConceptDiagram />
+          </div>
+        )}
+        <div class="solutions">
+          {project.solutions.map((s, i) => (
+            <figure class="solution" data-reveal>
+              <AssetSlot note={s.assetNote} image={s.image} />
+              <figcaption>
+                <span class="solution-n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="solution-text">
+                  <strong>{s.title}</strong>
+                  <span class="muted">{s.body}</span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section id="outcomes" class="cs-section" data-reveal>
+        <h2>Outcomes and learnings</h2>
+        <ul class="rule-list" role="list">
+          {project.outcomes.map((o) => <li data-reveal-child>{o}</li>)}
+        </ul>
+        <div class="verified">
+          <h3 class="verified-title">Measured results</h3>
+          {project.verifiedOutcomes.length ? (
+            <ul role="list">{project.verifiedOutcomes.map((o) => <li>{o}</li>)}</ul>
+          ) : (
+            <p><Fill text={placeholders.outcome} /> <span class="muted">Shown only when backed by evidence.</span></p>
+          )}
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <section class="reflection" aria-labelledby="reflection-title">
+    <div class="container" data-reveal>
+      <h2 id="reflection-title" class="reflection-label">Reflection</h2>
+      <p class="reflection-text">{project.reflection}</p>
+    </div>
+  </section>
+
+  <nav class="pager container" aria-label="More case studies">
+    <a class="pager-link" href={`/work/${prev.slug}`} rel="prev">
+      <span class="pager-dir">Previous project</span>
+      <span class="pager-title">{prev.number} {prev.title}</span>
+    </a>
+    <a class="pager-link pager-link--next" href={`/work/${next.slug}`} rel="next">
+      <span class="pager-dir">Next project</span>
+      <span class="pager-title">{next.number} {next.title}</span>
+    </a>
+  </nav>
+</BaseLayout>
+
+<style>
+  .read-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 310;
+    pointer-events: none;
+  }
+
+  .read-progress span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent);
+    transform-origin: left;
+  }
+
+  /* Hero */
+  .cs-hero {
+    padding-block: var(--space-2xl) var(--space-xl);
+  }
+
+  .cs-crumb {
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+  }
+
+  .cs-crumb a {
+    color: inherit;
+  }
+
+  .cs-title {
+    margin-top: var(--space-lg);
+    font-size: var(--text-title);
+    line-height: 1.04;
+    letter-spacing: -0.033em;
+    max-width: 18ch;
+  }
+
+  .cs-summary {
+    margin-top: var(--space-lg);
+    font-size: var(--text-lead);
+    color: var(--color-muted);
+    max-width: 52ch;
+  }
+
+  .cs-status {
+    margin-top: var(--space-lg);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: var(--text-meta);
+    max-width: 64ch;
+  }
+
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .glance dt {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .glance dd {
+    margin-top: var(--space-2xs);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    line-height: 1.45;
+  }
+
+  .cs-cover {
+    margin-top: var(--space-lg);
+  }
+
+  /* Body */
+  .cs-body {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    gap: var(--space-2xl);
+    margin-top: var(--space-3xl);
+  }
+
+  .toc ol {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-lg));
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  .toc a {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: baseline;
+    padding: var(--space-2xs) 0 var(--space-2xs) var(--space-sm);
+    border-left: 2px solid var(--color-rule);
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+    text-decoration: none;
+    transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+
+  .toc a:hover,
+  .toc a[aria-current] {
+    color: var(--color-ink);
+    border-left-color: var(--color-accent);
+  }
+
+  .toc-n {
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-muted);
+  }
+
+  .cs-article {
+    display: grid;
+    gap: var(--space-3xl);
+    min-width: 0;
+  }
+
+  .cs-section > h2 {
+    margin-bottom: var(--space-lg);
+  }
+
+  .statement {
+    font-size: var(--text-h3);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+    letter-spacing: -0.012em;
+    max-width: 36ch;
+    margin-bottom: var(--space-md);
+  }
+
+  .constraints {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .constraints li {
+    padding: var(--space-md) var(--space-lg);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+  }
+
+  .steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    max-width: var(--measure);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-lead);
+  }
+
+  .step-n {
+    font-size: var(--text-meta);
+    color: var(--color-accent);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.25em;
+  }
+
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-lg);
+  }
+
+  .decision {
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .decision h3 {
+    font-size: var(--text-body);
+    letter-spacing: -0.01em;
+  }
+
+  .decision p {
+    margin-top: var(--space-xs);
+  }
+
+  .concept {
+    margin-bottom: var(--space-xl);
+  }
+
+  .solutions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-lg);
+  }
+
+  /* Five areas: the first leads full width, the other four pair up */
+  .solution:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .solution figcaption {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+  }
+
+  .solution-n {
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.2em;
+  }
+
+  .solution-text {
+    display: grid;
+    gap: var(--space-2xs);
+    max-width: 60ch;
+  }
+
+  .verified {
+    margin-top: var(--space-xl);
+  }
+
+  .verified-title {
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+    margin-bottom: var(--space-xs);
+  }
+
+  /* Reflection */
+  .reflection {
+    margin-top: var(--section-gap);
+    padding-block: var(--space-3xl);
+    background: var(--color-surface);
+  }
+
+  .reflection-label {
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+  }
+
+  .reflection-text {
+    margin-top: var(--space-md);
+    font-size: var(--text-h2);
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    max-width: 34ch;
+    text-wrap: balance;
+  }
+
+  /* Pager */
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--section-gap);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: var(--space-xs);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-ink);
+    text-decoration: none;
+  }
+
+  .pager-link--next {
+    text-align: right;
+  }
+
+  .pager-dir {
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+  }
+
+  .pager-title {
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+  }
+
+  .pager-link:hover .pager-title {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 64rem) {
+    .cs-body {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-2xl);
+    }
+
+    .toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .constraints,
+    .decisions,
+    .solutions,
+    .pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pager-link--next {
+      text-align: left;
+    }
+  }
+</style>

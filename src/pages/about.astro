@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import Fill from '../components/Fill.astro';
+import { about, capabilities, contact, experience, placeholders, profile } from '../content/site';
+---
+
+<BaseLayout
+  title="About"
+  description="About Anmol Raj: Product Designer at Ramco Systems with an engineering background, working across enterprise UX, design systems and AI-assisted experiences."
+>
+  <section class="about-hero container" aria-labelledby="about-title">
+    <h1 id="about-title" class="about-title" data-hero-line>Designing with an engineer’s eye.</h1>
+    <div class="about-intro prose" data-hero-line>
+      {about.intro.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section class="about-block container" aria-labelledby="exp-title" data-reveal>
+    <h2 id="exp-title" class="block-title" data-reveal-child>Experience</h2>
+    <div class="block-body">
+      <div class="entry" data-reveal-child>
+        <h3>{experience.company}</h3>
+        <p class="muted">{experience.role}, {experience.duration}, {profile.location}</p>
+      </div>
+      <ul class="rule-list" role="list">
+        {experience.points.map((p) => <li data-reveal-child>{p}</li>)}
+      </ul>
+      <h3 class="sub" data-reveal-child>Other work at Ramco</h3>
+      <ul class="rule-list" role="list">
+        {about.otherWork.map((p) => <li data-reveal-child>{p}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="about-block container" aria-labelledby="edu-title" data-reveal>
+    <h2 id="edu-title" class="block-title" data-reveal-child>Education</h2>
+    <div class="block-body entry" data-reveal-child>
+      <h3>{profile.education.school}</h3>
+      <p class="muted">{profile.education.degree}, {profile.education.specialisation}</p>
+    </div>
+  </section>
+
+  <section class="about-block container" aria-labelledby="cap-title" data-reveal>
+    <h2 id="cap-title" class="block-title" data-reveal-child>Capabilities and tools</h2>
+    <dl class="block-body cap-list">
+      {capabilities.map((c) => (
+        <div data-reveal-child>
+          <dt>{c.group}</dt>
+          <dd>{c.items.join(', ')}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section id="resume" class="about-block container" aria-labelledby="resume-title" data-reveal>
+    <h2 id="resume-title" class="block-title" data-reveal-child>Resume</h2>
+    <div class="block-body" data-reveal-child>
+      {contact.resume ? (
+        <Button href={contact.resume}>Download resume (PDF)</Button>
+      ) : (
+        <p><Fill text={placeholders.resume} /> <span class="muted">The download appears here once the PDF is added.</span></p>
+      )}
+      <p class="contact-line">
+        Email: {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Fill text={placeholders.email} />}
+      </p>
+      <p class="contact-line">
+        LinkedIn: {contact.linkedin ? <a href={contact.linkedin} rel="me noopener" target="_blank">{contact.linkedin}</a> : <Fill text={placeholders.linkedin} />}
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-hero {
+    padding-block: var(--space-2xl) var(--space-3xl);
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-2xl);
+    align-items: end;
+  }
+
+  .about-title {
+    font-size: var(--text-title);
+    line-height: 1.04;
+    letter-spacing: -0.033em;
+    max-width: 14ch;
+  }
+
+  .about-intro {
+    font-size: var(--text-body);
+    color: var(--color-muted);
+  }
+
+  .about-block {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-2xl);
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .block-title {
+    font-size: var(--text-h3);
+  }
+
+  .block-body {
+    display: grid;
+    gap: var(--space-md);
+    align-content: start;
+  }
+
+  .entry h3 {
+    font-size: var(--text-h3);
+  }
+
+  .entry p {
+    margin-top: var(--space-2xs);
+  }
+
+  .sub {
+    margin-top: var(--space-lg);
+    font-size: var(--text-body);
+  }
+
+  .cap-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-md);
+    padding-block: var(--space-sm);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .cap-list dt {
+    font-weight: var(--weight-bold);
+  }
+
+  .cap-list dd {
+    color: var(--color-muted);
+  }
+
+  .contact-line {
+    color: var(--color-muted);
+  }
+
+  @media (max-width: 56rem) {
+    .about-hero,
+    .about-block,
+    .cap-list > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+  }
+</style>

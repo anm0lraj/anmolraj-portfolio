@@ -1,0 +1,207 @@
+---
+import type { Project } from '../content/projects';
+interface Props {
+  project: Project;
+  flip?: boolean;
+}
+const { project, flip = false } = Astro.props;
+const titleId = `project-${project.slug}`;
+---
+
+<article class:list={['card', { 'card--flip': flip }]} aria-labelledby={titleId}>
+  <div class="card-visual" aria-hidden="true">
+    <div class="visual-inner">
+      <p class="visual-caption">{project.cardVisual.caption}</p>
+      <ol class="visual-items" role="list">
+        {project.cardVisual.items.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <span class="visual-index">{String(i + 1).padStart(2, '0')}</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="visual-flag">Placeholder until approved screenshots are added</p>
+    </div>
+  </div>
+
+  <div class="card-text">
+    <p class="card-number">{project.number}</p>
+    <h3 class="card-title" id={titleId}>
+      <a href={`/work/${project.slug}`} class="card-link">{project.title}</a>
+    </h3>
+    <p class="card-desc">{project.cardDescription}</p>
+    {project.status && <p class="card-status">{project.status.label}</p>}
+    <ul class="card-tags" aria-label="Focus areas">
+      {project.tags.map((tag) => <li>{tag}</li>)}
+    </ul>
+    <p class="card-cta" aria-hidden="true">Read the case study</p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-xl);
+    align-items: center;
+    padding-block: var(--space-xl);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .card--flip .card-visual {
+    order: 2;
+  }
+
+  .card-visual {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    aspect-ratio: 4 / 3;
+    padding: clamp(var(--space-lg), 4vw, var(--space-2xl));
+    display: flex;
+    align-items: center;
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+
+  .visual-inner {
+    width: 100%;
+  }
+
+  .visual-caption {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+
+  .visual-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .visual-items li {
+    display: flex;
+    gap: var(--space-md);
+    align-items: baseline;
+    padding-block: clamp(6px, 0.9vw, var(--space-sm));
+    border-bottom: 1px solid var(--color-rule);
+    font-size: clamp(1rem, 0.85rem + 0.7vw, 1.375rem);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.012em;
+  }
+
+  .visual-index {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .visual-flag {
+    margin-top: var(--space-md);
+    font-size: var(--text-small);
+    color: var(--color-placeholder);
+  }
+
+  .card-number {
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-title {
+    margin-top: var(--space-sm);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .card-link {
+    text-decoration: none;
+  }
+
+  /* The whole card is one target, through the title link */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .card-link:focus-visible {
+    outline: none;
+  }
+
+  .card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  .card-desc {
+    margin-top: var(--space-md);
+    color: var(--color-muted);
+    max-width: 44ch;
+  }
+
+  .card-status {
+    margin-top: var(--space-md);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-md);
+    font-size: var(--text-meta);
+    color: var(--color-muted);
+  }
+
+  .card-tags li + li {
+    padding-left: var(--space-md);
+    border-left: 1px solid var(--color-rule-strong);
+  }
+
+  .card-cta {
+    margin-top: var(--space-lg);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule-strong);
+    text-underline-offset: 0.25em;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+
+  .card:hover .card-link,
+  .card:hover .card-cta {
+    color: var(--color-accent);
+  }
+
+  .card:hover .card-cta {
+    text-decoration-color: currentColor;
+  }
+
+  .card:hover .card-visual {
+    transform: translateY(-4px);
+  }
+
+  @media (max-width: 56rem) {
+    .card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .card--flip .card-visual {
+      order: 0;
+    }
+
+    .card-visual {
+      aspect-ratio: auto;
+    }
+  }
+</style>

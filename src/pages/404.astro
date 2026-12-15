@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+---
+<BaseLayout title="Page not found" description="This page does not exist.">
+  <section class="container nf">
+    <h1>This page does not exist.</h1>
+    <p class="muted">The link may be old, or the address mistyped.</p>
+    <Button href="/">Back to the home page</Button>
+  </section>
+</BaseLayout>
+<style>
+  .nf { padding-block: var(--space-3xl); display: grid; gap: var(--space-lg); justify-items: start; }
+  .nf h1 { font-size: var(--text-title); letter-spacing: -0.03em; }
+</style>

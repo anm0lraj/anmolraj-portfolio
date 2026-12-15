@@ -1,0 +1,112 @@
+---
+/** A labelled conceptual diagram, not a product screen. */
+const steps = [
+  { who: 'Person', what: 'Asks in plain language, from the screen they are on' },
+  { who: 'Assistant', what: 'Explains where to go and suggests a next step' },
+  { who: 'Interface', what: 'Opens the relevant structured screen, ready to review' },
+  { who: 'Person', what: 'Reviews, edits or cancels the suggestion' },
+  { who: 'Person', what: 'Confirms before anything consequential runs' },
+];
+---
+
+<figure class="flow-figure">
+  <ol class="flow" data-flow role="list">
+    {steps.map((s, i) => (
+      <li class="flow-step" data-flow-step>
+        <span class="flow-n">{i + 1}</span>
+        <span class="flow-who">{s.who}</span>
+        <span class="flow-what">{s.what}</span>
+        {i < steps.length - 1 && <span class="flow-line" data-flow-line aria-hidden="true"></span>}
+      </li>
+    ))}
+  </ol>
+  <p class="flow-manual">At every step: switch to the manual workflow without losing context.</p>
+  <figcaption>Conceptual diagram of the interaction model explored. Not a product screen.</figcaption>
+</figure>
+
+<style>
+  .flow-figure {
+    padding: clamp(var(--space-lg), 4vw, var(--space-xl));
+    background: var(--color-dark);
+    color: var(--color-dark-ink);
+    border-radius: var(--radius-md);
+  }
+
+  .flow {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .flow-step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding-top: var(--space-md);
+    border-top: 2px solid var(--color-dark-rule);
+  }
+
+  .flow-step:last-child {
+    border-top-color: var(--color-dark-accent);
+  }
+
+  .flow-n {
+    font-size: var(--text-small);
+    color: var(--color-dark-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .flow-who {
+    font-weight: var(--weight-bold);
+  }
+
+  .flow-what {
+    font-size: var(--text-meta);
+    color: var(--color-dark-muted);
+    line-height: 1.45;
+  }
+
+  .flow-line {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: calc(100% + var(--space-md));
+    height: 2px;
+    background: var(--color-dark-ink);
+    transform-origin: left;
+  }
+
+  .flow-manual {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1px dashed var(--color-dark-rule);
+    font-size: var(--text-meta);
+  }
+
+  figcaption {
+    margin-top: var(--space-md);
+    font-size: var(--text-small);
+    color: var(--color-dark-muted);
+  }
+
+  @media (max-width: 48rem) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .flow-step {
+      grid-template-columns: 2rem minmax(0, 1fr);
+      column-gap: var(--space-sm);
+      padding-block: var(--space-md);
+    }
+
+    .flow-n { grid-row: span 2; }
+
+    .flow-line { display: none; }
+  }
+</style>

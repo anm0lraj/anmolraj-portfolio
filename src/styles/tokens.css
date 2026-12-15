@@ -1,0 +1,68 @@
+/* Hallmark · v2 · theme: custom · idea: "each project reads like a well-kept spec: indexed, structured, honest about what is still missing" · vibe: "editorial, quiet, exact, enterprise, typographic" · paper #FAFAF8 / ink #171717 / accent #315EFB (all from the brief) · face: Inter Variable (brief) · posture: Restrained · axes: light/grotesk/chromatic-blue */
+/* Hallmark · critique: type and hairlines carry the page; the only colour is the accent on links, focus and the primary action; placeholders are visibly unfinished, never dressed as content */
+/* Hallmark · waive 54 · the hero role line `PRODUCT DESIGNER · ENTERPRISE UX · SYSTEMS` is specified verbatim in Anmol's brief §6 · the user's own words outrank the floor */
+
+:root {
+  /* Colour (values from PORTFOLIO_BRIEF.md §5) */
+  --color-paper: #fafaf8;
+  --color-ink: #171717;
+  --color-muted: #666666;
+  --color-accent: #315efb;
+  --color-accent-hover: #1f47d6;
+  --color-accent-ink: #fdfdfb;
+  --color-surface: #f1f2ef;
+  --color-rule: #e5e5e2;
+  --color-rule-strong: #cfcfca;
+  --color-dark: #17191f;
+  --color-dark-ink: #f4f4f1;
+  --color-dark-muted: #a9abb3;
+  --color-dark-rule: #2c2f38;
+  --color-dark-accent: #8ea6ff;
+  --color-focus: #315efb;
+  --color-placeholder: #6b6b65;
+  --color-placeholder-bg: #f6f6f3;
+
+  /* Type */
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-hero: clamp(3rem, 1.9rem + 3.6vw, 4.75rem); /* 48–76 */
+  --text-title: clamp(2.5rem, 1.9rem + 2.4vw, 4rem); /* page titles; 40 on small phones, 64 max */
+  --text-h2: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem); /* 28–36 */
+  --text-h3: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); /* 20–24 */
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.125rem); /* 16–18 */
+  --text-meta: 0.875rem; /* 14 */
+  --text-small: 0.8125rem; /* 13 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 650;
+
+  /* 8px rhythm */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --section-gap: clamp(var(--space-2xl), 4rem + 4vw, var(--space-4xl));
+
+  /* Layout */
+  --container: 1160px;
+  --gutter: clamp(20px, 4vw, 40px);
+  --measure: 66ch;
+  --nav-height: 64px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}

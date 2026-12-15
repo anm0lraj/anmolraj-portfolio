@@ -1,0 +1,6 @@
+---
+/** Inline placeholder for a fact not yet supplied. Visibly a blank, never a link. */
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<span class="fill" data-placeholder>{text}</span>

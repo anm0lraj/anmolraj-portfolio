@@ -1,0 +1,128 @@
+---
+import Fill from './Fill.astro';
+import { contact, placeholders, profile } from '../content/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer" id="contact">
+  <div class="container footer-inner">
+    <h2 class="footer-head">Have a product challenge in mind? Let’s talk.</h2>
+
+    <dl class="footer-contact">
+      <div>
+        <dt>Email</dt>
+        <dd>
+          {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Fill text={placeholders.email} />}
+        </dd>
+      </div>
+      <div>
+        <dt>LinkedIn</dt>
+        <dd>
+          {contact.linkedin ? (
+            <a href={contact.linkedin} rel="me noopener" target="_blank">
+              {contact.linkedin.replace(/^https?:\/\/(www\.)?/, '')}
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <Fill text={placeholders.linkedin} />
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>Based in</dt>
+        <dd>{profile.location}</dd>
+      </div>
+    </dl>
+
+    <div class="footer-base">
+      <p>© <span data-year>{year}</span> {profile.name}</p>
+      <a href="#top" class="back-top">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+</script>
+
+<style>
+  .site-footer {
+    background: var(--color-dark);
+    color: var(--color-dark-ink);
+    padding-block: var(--section-gap) var(--space-xl);
+    margin-top: var(--section-gap);
+  }
+
+  .footer-head {
+    font-size: var(--text-title);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    max-width: 16ch;
+  }
+
+  .footer-contact {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--color-dark-rule);
+  }
+
+  .footer-contact dt {
+    font-size: var(--text-meta);
+    color: var(--color-dark-muted);
+    margin-bottom: var(--space-2xs);
+  }
+
+  .footer-contact dd {
+    font-size: var(--text-lead);
+    font-weight: var(--weight-medium);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-contact a,
+  .footer-base a {
+    color: var(--color-dark-ink);
+    text-decoration-color: var(--color-dark-rule);
+  }
+
+  .footer-contact a:hover,
+  .footer-base a:hover {
+    color: var(--color-dark-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .site-footer :global(.fill) {
+    background: transparent;
+    color: var(--color-dark-muted);
+    border-color: var(--color-dark-muted);
+  }
+
+  .site-footer :focus-visible {
+    outline-color: var(--color-dark-accent);
+  }
+
+  .footer-base {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-md);
+    margin-top: var(--space-3xl);
+    font-size: var(--text-meta);
+    color: var(--color-dark-muted);
+  }
+
+  .back-top {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  @media (max-width: 48rem) {
+    .footer-contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

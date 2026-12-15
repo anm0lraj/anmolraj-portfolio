@@ -1,0 +1,284 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import StoryStage from '../components/StoryStage.astro';
+import { projects } from '../content/projects';
+import { capabilities, experience, hero, profile } from '../content/site';
+---
+
+<BaseLayout
+  title={profile.name}
+  description="Anmol Raj is a Product Designer at Ramco Systems in Chennai, designing enterprise workflows, design systems and AI-assisted experiences."
+>
+  <section class="hero container" aria-labelledby="hero-title">
+    <div class="hero-main">
+    <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
+    <p class="hero-name" data-hero-line>{profile.name}</p>
+    <h1 id="hero-title" class="hero-title" data-hero-line>{hero.headline}</h1>
+    <p class="hero-intro" data-hero-line>{hero.intro}</p>
+    <div class="hero-actions" data-hero-line>
+      <Button href="#work">Explore selected work</Button>
+      <Button href="/about" variant="secondary">About me</Button>
+    </div>
+    </div>
+    <nav class="hero-index" aria-label="Case studies" data-hero-line>
+      <p class="hero-index-label">Case studies</p>
+      <ol role="list">
+        {projects.map((p) => (
+          <li>
+            <a href={`/work/${p.slug}`}>
+              <span class="hi-n">{p.number}</span>
+              <span>{p.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </section>
+
+  <StoryStage />
+
+  <section id="work" class="work container" aria-labelledby="work-title">
+    <header class="section-head" data-reveal>
+      <h2 id="work-title">Selected work</h2>
+      <p class="muted">Three projects, one thread: turning complexity into structure people can rely on.</p>
+    </header>
+    <div class="work-list">
+      {projects.map((project, i) => (
+        <div data-reveal>
+          <ProjectCard project={project} flip={i % 2 === 1} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="experience" aria-labelledby="experience-title">
+    <div class="container experience-grid" data-reveal>
+      <div data-reveal-child>
+        <h2 id="experience-title">{experience.company}</h2>
+        <p class="experience-meta">{experience.role}, {experience.duration}</p>
+        <p class="experience-meta muted">{profile.location}</p>
+      </div>
+      <ul class="rule-list experience-list" role="list">
+        {experience.points.map((point) => <li data-reveal-child>{point}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="capabilities container" aria-labelledby="capabilities-title">
+    <header class="section-head" data-reveal>
+      <h2 id="capabilities-title">What I bring to a team</h2>
+    </header>
+    <div class="cap-grid" data-reveal>
+      {capabilities.map((cap) => (
+        <div class="cap" data-reveal-child>
+          <h3 class="cap-title">{cap.group}</h3>
+          <ul role="list">
+            {cap.items.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="cap-note muted">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
+    gap: var(--space-2xl);
+    align-items: end;
+    padding-block: clamp(var(--space-2xl), 8vh, var(--space-3xl)) clamp(var(--space-2xl), 10vh, var(--space-4xl));
+  }
+
+  .hero-index-label {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .hero-index ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .hero-index a {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: var(--space-xs);
+    padding-block: var(--space-sm);
+    border-bottom: 1px solid var(--color-rule);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .hi-n {
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-index a:hover .hi-n {
+    color: var(--color-accent);
+  }
+
+  .hero-role {
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .hero-name {
+    margin-top: var(--space-lg);
+    font-size: var(--text-lead);
+    font-weight: var(--weight-bold);
+  }
+
+  .hero-title {
+    margin-top: var(--space-xs);
+    font-size: var(--text-hero);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    max-width: 17ch;
+  }
+
+  .hero-intro {
+    margin-top: var(--space-lg);
+    font-size: var(--text-lead);
+    color: var(--color-muted);
+    max-width: 56ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+  }
+
+  /* Section heads */
+  .section-head {
+    display: grid;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xl);
+  }
+
+  .section-head p {
+    max-width: 52ch;
+  }
+
+  /* Work */
+  .work {
+    padding-top: var(--section-gap);
+  }
+
+  .work-list > div:last-child :global(.card) {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  /* Experience */
+  .experience {
+    margin-top: var(--section-gap);
+    padding-block: var(--space-3xl);
+    background: var(--color-surface);
+  }
+
+  .experience-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+
+  .experience-meta {
+    margin-top: var(--space-sm);
+    font-weight: var(--weight-medium);
+  }
+
+  .experience-meta + .experience-meta {
+    margin-top: var(--space-2xs);
+    font-weight: var(--weight-regular);
+  }
+
+  .experience-list {
+    max-width: none;
+    font-size: var(--text-lead);
+  }
+
+  .experience-list li {
+    border-top-color: var(--color-rule-strong);
+  }
+
+  .experience-list li:last-child {
+    border-bottom-color: var(--color-rule-strong);
+  }
+
+  /* Capabilities */
+  .capabilities {
+    padding-top: var(--section-gap);
+  }
+
+  .cap-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .cap {
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .cap-title {
+    font-size: var(--text-body);
+    letter-spacing: -0.01em;
+  }
+
+  .cap ul {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-md);
+    display: grid;
+    gap: var(--space-xs);
+    color: var(--color-muted);
+  }
+
+  .cap-note {
+    margin-top: var(--space-xl);
+    font-size: var(--text-meta);
+  }
+
+  @media (max-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-index {
+      display: none;
+    }
+
+    .experience-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    .cap-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: var(--space-xl);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .cap-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
