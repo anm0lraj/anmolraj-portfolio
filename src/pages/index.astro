@@ -1,49 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from '../components/Button.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import StoryStage from '../components/StoryStage.astro';
-import Playground from '../components/Playground.astro';
+import Scene3D from '../components/Scene3D.astro';
 import Journey from '../components/Journey.astro';
 import { projects } from '../content/projects';
-import { capabilities, experience, hero, profile } from '../content/site';
+import { capabilities, experience, profile } from '../content/site';
 ---
 
 <BaseLayout
   title={profile.name}
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-grid" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </div>
-    <div class="container hero-inner">
-      <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
-      <h1 id="hero-title" class="hero-h1">
-        <span class="hero-name" data-name>
-          {profile.name.split('').map((ch, i) => (
-            <span class="ch" style={`--i:${i}`}>{ch === ' ' ? '\u00a0' : ch}</span>
-          ))}
-        </span>
-        <span class="visually-hidden">, {hero.headline}</span>
-        <span class="hero-line" aria-hidden="true" data-hero-line>
-          Designing{' '}
-          <span class="swap" data-swap>
-            {hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}
-          </span>
-          <br />
-          into clear, scalable experiences.
-        </span>
-      </h1>
-      <p class="hero-intro" data-hero-line>{hero.intro}</p>
-      <div class="hero-actions" data-hero-line>
-        <Button href="#work">Explore selected work</Button>
-        <Button href="/about" variant="secondary">About me</Button>
-      </div>
-    </div>
-  </section>
-
-  <StoryStage />
+  <Scene3D />
 
   <section id="work" class="work container" aria-labelledby="work-title">
     <header class="section-head" data-reveal>
@@ -58,8 +26,6 @@ import { capabilities, experience, hero, profile } from '../content/site';
       ))}
     </div>
   </section>
-
-  <Playground />
 
   <Journey />
 
@@ -94,129 +60,6 @@ import { capabilities, experience, hero, profile } from '../content/site';
 </BaseLayout>
 
 <style>
-  /* Hero */
-  .hero {
-    position: relative;
-    overflow: hidden;
-    border-bottom: 1px solid var(--color-rule);
-  }
-
-  .hero-grid {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: calc(var(--container) + var(--gutter) * 2);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-    pointer-events: none;
-  }
-
-  .hero-grid span {
-    border-left: 1px dashed var(--color-rule);
-  }
-
-  .hero-grid span:last-child {
-    border-right: 1px dashed var(--color-rule);
-  }
-
-  .hero-inner {
-    position: relative;
-    padding-block: clamp(var(--space-xl), 7vh, var(--space-3xl)) clamp(var(--space-2xl), 9vh, var(--space-3xl));
-  }
-
-  .hero-role {
-    font-size: var(--text-small);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-
-  .hero-h1 {
-    max-width: none;
-    margin-top: var(--space-md);
-  }
-
-  .hero-name {
-    display: block;
-    font-size: clamp(3.75rem, 1rem + 11vw, 10.5rem);
-    font-weight: 750;
-    line-height: 0.92;
-    letter-spacing: -0.055em;
-    white-space: nowrap;
-    overflow: hidden;
-    padding-bottom: 0.06em;
-  }
-
-  .ch {
-    display: inline-block;
-  }
-
-  .hero-line {
-    display: block;
-    margin-top: var(--space-lg);
-    font-size: clamp(1.5rem, 1rem + 1.9vw, 2.75rem);
-    font-weight: var(--weight-bold);
-    line-height: 1.15;
-    letter-spacing: -0.025em;
-  }
-
-  .swap {
-    position: relative;
-    display: inline-grid;
-    vertical-align: bottom;
-    color: var(--color-accent);
-  }
-
-  .swap-word {
-    grid-area: 1 / 1;
-    white-space: nowrap;
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(0.35em);
-    transition: opacity 500ms var(--ease-out), filter 500ms var(--ease-out), transform 500ms var(--ease-out);
-  }
-
-  .swap-word.on {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-
-  .hero-intro {
-    margin-top: var(--space-lg);
-    font-size: var(--text-lead);
-    color: var(--color-muted);
-    max-width: 58ch;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin-top: var(--space-xl);
-  }
-
-  @media (max-width: 40rem) {
-    .hero-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .hero-grid span:nth-child(n + 3) {
-      display: none;
-    }
-
-    .hero-grid span:nth-child(2) {
-      border-right: 1px dashed var(--color-rule);
-    }
-
-    .swap-word {
-      white-space: normal;
-    }
-  }
-
-  /* Section heads */
   .section-head {
     display: grid;
     gap: var(--space-sm);

@@ -13,6 +13,8 @@ export interface SolutionArea {
   body: string;
   /** Path in /public once an approved, sanitized visual exists. */
   image?: { src: string; alt: string; width: number; height: number };
+  /** Sanitised screen recording of the interface; autoplays muted and loops in the case study. */
+  video?: { mp4: string; webm?: string; poster: string; label: string; width: number; height: number };
   /** What the visual slot should eventually hold. */
   assetNote: string;
 }

@@ -48,6 +48,7 @@ export const placeholders = {
   linkedin: '[ADD LINKEDIN URL]',
   resume: '[ADD RESUME PDF]',
   screenshot: '[ADD APPROVED PROJECT SCREENSHOT]',
+  recording: '[ADD SCREEN RECORDING]',
   outcome: '[ADD VERIFIED OUTCOME]',
   timeline: '[Add confirmed timeline]',
 };

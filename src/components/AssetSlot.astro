@@ -1,18 +1,45 @@
 ---
 /**
- * A visual slot. Shows an approved image when one is supplied;
- * otherwise a clearly marked placeholder describing what belongs there.
+ * A visual slot. Shows an approved screen recording (autoplays muted, loops)
+ * or image when one is supplied; otherwise a clearly marked placeholder
+ * describing what belongs there.
+ *
+ * Recordings: export MP4 (H.264) and, optionally, WebM, 1600px wide, under ~4 MB,
+ * plus a poster frame. Put them in public/work/<slug>/.
  */
 import { placeholders } from '../content/site';
 
+export interface SlotImage { src: string; alt: string; width: number; height: number }
+export interface SlotVideo { mp4: string; webm?: string; poster: string; label: string; width: number; height: number }
+
 interface Props {
   note: string;
-  image?: { src: string; alt: string; width: number; height: number };
+  image?: SlotImage;
+  video?: SlotVideo;
   ratio?: string;
 }
-const { note, image, ratio = '16 / 10' } = Astro.props;
+const { note, image, video, ratio = '16 / 10' } = Astro.props;
 ---
-{image ? (
+{video ? (
+  <figure class="rec" data-rec>
+    <video
+      class="asset"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={video.poster}
+      width={video.width}
+      height={video.height}
+      aria-label={video.label}
+      data-rec-video
+    >
+      {video.webm && <source src={video.webm} type="video/webm" />}
+      <source src={video.mp4} type="video/mp4" />
+    </video>
+    <button class="rec-toggle" type="button" data-rec-toggle aria-pressed="false">Pause</button>
+  </figure>
+) : image ? (
   <img
     class="asset"
     src={image.src}
@@ -24,17 +51,73 @@ const { note, image, ratio = '16 / 10' } = Astro.props;
   />
 ) : (
   <div class="slot" style={`aspect-ratio: ${ratio}`} data-placeholder>
-    <p class="slot-label">{placeholders.screenshot}</p>
+    <p class="slot-label">{placeholders.recording}</p>
     <p class="slot-note">{note}</p>
   </div>
 )}
 
+<script>
+  // Play recordings only while on screen; never autoplay under reduced motion.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-rec]').forEach((fig) => {
+    const v = fig.querySelector<HTMLVideoElement>('[data-rec-video]')!;
+    const btn = fig.querySelector<HTMLButtonElement>('[data-rec-toggle]')!;
+    let paused = still;
+    const sync = () => {
+      btn.textContent = paused ? 'Play' : 'Pause';
+      btn.setAttribute('aria-pressed', String(paused));
+    };
+    sync();
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !paused) v.play().catch(() => {});
+      else v.pause();
+    }, { threshold: 0.35 });
+    io.observe(v);
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      if (paused) v.pause();
+      else v.play().catch(() => {});
+      sync();
+    });
+  });
+</script>
+
 <style>
   .asset {
+    display: block;
     width: 100%;
+    height: auto;
     border-radius: var(--radius-md);
     border: 1px solid var(--color-rule);
     background: var(--color-surface);
+  }
+
+  .rec {
+    position: relative;
+    margin: 0;
+  }
+
+  .rec-toggle {
+    position: absolute;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+
+  .rec-toggle:hover {
+    border-color: var(--color-ink);
+  }
+
+  .rec-toggle:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .slot {

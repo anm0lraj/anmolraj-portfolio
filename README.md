@@ -46,3 +46,16 @@ Deploy `dist/` to any static host (Vercel, Netlify, GitHub Pages, Cloudflare Pag
 - Home project cards use typographic placeholders (real module/topic names) until screenshots exist
 
 Use only sanitized or approved visuals. Never publish confidential Ramco Systems information.
+
+## Screen recordings in case studies (option E)
+
+Every visual slot in a case study can hold an animated recording of the interface instead of a still.
+Export a sanitised MP4 (H.264, about 1600px wide, under ~4 MB, no sound) plus a poster frame, put them in
+`public/work/<slug>/`, and add to that solution in `src/content/projects.ts`:
+
+```ts
+video: { mp4: '/work/rxd-design-system/compare.mp4', poster: '/work/rxd-design-system/compare.jpg',
+         label: 'Comparing the current and AI-updated component', width: 1600, height: 1000 },
+```
+
+Recordings play muted and on loop only while on screen, have a Pause button, and never autoplay under reduced motion.

@@ -1,0 +1,386 @@
+---
+/**
+ * The landing page's 3D story. Interface tiles drift in chaos behind the name,
+ * then assemble into three stacked product screens (SRP, RXD, AI-Assisted ERP)
+ * as the visitor scrolls. Each finished layer links to its case study.
+ *
+ * Without WebGL, without JavaScript or with reduced motion, the hero and an
+ * ordered summary render as plain, readable HTML.
+ */
+import Button from './Button.astro';
+import { projects } from '../content/projects';
+import { hero, profile } from '../content/site';
+
+const chapters = [
+  { head: 'Enterprise products arrive tangled.', body: 'Many modules, dense records and actions with real consequences.' },
+  { head: 'I find the structure.', body: 'Workflows mapped end to end, before any single screen.' },
+  { head: 'Then I turn it into systems.', body: 'Patterns and components that help a whole product feel like one.' },
+  { head: 'Three products. One way of working.', body: 'Pick a layer to open its case study.' },
+];
+---
+
+<section class="s3" data-s3 aria-labelledby="hero-title">
+  <div class="s3-stage">
+    <canvas class="s3-canvas" data-s3-canvas aria-hidden="true"></canvas>
+
+    <div class="container s3-hero" data-s3-hero>
+      <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
+      <h1 id="hero-title" class="hero-h1">
+        <span class="hero-name" data-name>
+          {profile.name.split('').map((ch, i) => (
+            <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>
+          ))}
+        </span>
+        <span class="visually-hidden">, {hero.headline}</span>
+        <span class="hero-line" aria-hidden="true" data-hero-line>
+          Designing{' '}
+          <span class="swap" data-swap>
+            {hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}
+          </span>
+          <br />
+          into clear, scalable experiences.
+        </span>
+      </h1>
+      <div class="hero-actions" data-hero-line>
+        <Button href="#work">Explore selected work</Button>
+        <Button href="/about" variant="secondary">About me</Button>
+      </div>
+      <p class="s3-hint" aria-hidden="true">Scroll to bring order</p>
+    </div>
+
+    <div class="container s3-copy" aria-hidden="true">
+      <ol class="s3-chapters" role="list">
+        {chapters.map((c, i) => (
+          <li class="s3-chapter" data-s3-chapter={i}>
+            <p class="s3-n">0{i + 1}</p>
+            <p class="s3-head">{c.head}</p>
+            <p class="s3-body">{c.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <nav class="s3-labels" aria-label="Case studies">
+      {projects.map((p, i) => (
+        <a class="s3-label" href={`/work/${p.slug}`} data-s3-label={i}>
+          <span class="s3-label-n">{p.number}</span>
+          <span>{p.title}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+</section>
+
+<script>
+  const ok = document.documentElement.classList.contains('motion-ok');
+  if (ok) {
+    const load = () => import('../scripts/scene3d').then((m) => m.initScene3D());
+    if (document.readyState === 'complete') load();
+    else window.addEventListener('load', load, { once: true });
+  }
+</script>
+
+<style>
+  .s3 {
+    position: relative;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .s3-stage {
+    position: relative;
+  }
+
+  .s3-canvas {
+    display: none;
+  }
+
+  .s3-hero {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(var(--space-xl), 9vh, var(--space-3xl)) clamp(var(--space-2xl), 10vh, var(--space-3xl));
+  }
+
+  .hero-role {
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .hero-h1 {
+    max-width: none;
+    margin-top: var(--space-md);
+  }
+
+  .hero-name {
+    display: block;
+    font-size: clamp(3.75rem, 1rem + 11vw, 10.5rem);
+    font-weight: 750;
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+
+  .ch {
+    display: inline-block;
+  }
+
+  .hero-line {
+    display: block;
+    margin-top: var(--space-lg);
+    font-size: clamp(1.5rem, 1rem + 1.9vw, 2.75rem);
+    font-weight: var(--weight-bold);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .swap {
+    position: relative;
+    display: inline-grid;
+    vertical-align: bottom;
+    color: var(--color-accent);
+  }
+
+  .swap-word {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.35em);
+    transition: opacity 500ms var(--ease-out), filter 500ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+
+  .swap-word.on {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+  }
+
+  .s3-hint {
+    display: none;
+  }
+
+  /* Static fallback: chapters as a readable list, labels as links */
+  .s3-copy {
+    padding-bottom: var(--space-2xl);
+  }
+
+  .s3-chapters {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .s3-chapter {
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .s3-n {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .s3-head {
+    margin-top: var(--space-xs);
+    font-size: var(--text-h3);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .s3-body {
+    margin-top: var(--space-xs);
+    color: var(--color-muted);
+    font-size: var(--text-meta);
+  }
+
+  .s3-labels {
+    display: none;
+  }
+
+  @media (max-width: 56rem) {
+    .s3-chapters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .swap-word {
+      white-space: normal;
+    }
+  }
+
+  /* ---------- 3D mode (script adds .is-3d when WebGL runs and motion is allowed) ---------- */
+  .s3:global(.is-3d) {
+    height: 420vh;
+  }
+
+  .s3:global(.is-3d) .s3-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .s3:global(.is-3d) .s3-canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .s3:global(.is-3d) .s3-hero {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: var(--nav-height);
+    pointer-events: none;
+  }
+
+  /* Soft paper scrims keep the copy readable over the moving tiles */
+  .s3:global(.is-3d) .s3-hero::before,
+  .s3:global(.is-3d) .s3-copy::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--gutter) * -1);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .s3:global(.is-3d) .s3-hero::before {
+    background: radial-gradient(ellipse 48% 52% at 22% 52%, color-mix(in srgb, var(--color-paper) 86%, transparent), transparent 78%);
+  }
+
+  .s3:global(.is-3d) .s3-copy::before {
+    background: radial-gradient(ellipse 40% 34% at 18% 88%, color-mix(in srgb, var(--color-paper) 90%, transparent), transparent 80%);
+  }
+
+  .s3:global(.is-3d) .s3-hero :global(a) {
+    pointer-events: auto;
+  }
+
+  .s3:global(.is-3d) .s3-hint {
+    display: block;
+    position: absolute;
+    bottom: var(--space-xl);
+    left: var(--gutter);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .s3:global(.is-3d) .s3-copy {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(var(--space-xl), 8vh, var(--space-3xl));
+    pointer-events: none;
+  }
+
+  .s3:global(.is-3d) .s3-chapters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'stack';
+    max-width: 30rem;
+  }
+
+  .s3:global(.is-3d) .s3-chapter {
+    grid-area: stack;
+    border-top-color: var(--color-accent);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+  }
+
+  .s3:global(.is-3d) .s3-chapter.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .s3:global(.is-3d) .s3-head {
+    font-size: var(--text-h2);
+  }
+
+  .s3:global(.is-3d) .s3-body {
+    font-size: var(--text-body);
+  }
+
+  .s3:global(.is-3d) .s3-labels {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .s3-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    gap: var(--space-xs);
+    align-items: baseline;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-meta);
+    font-weight: var(--weight-bold);
+    text-decoration: none;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  }
+
+  .s3-label.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .s3-label:hover,
+  .s3-label.hot {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .s3-label-n {
+    color: var(--color-muted);
+    font-weight: var(--weight-medium);
+  }
+
+  @media (max-width: 56rem) {
+    .s3:global(.is-3d) {
+      height: 340vh;
+    }
+
+    .s3:global(.is-3d) .s3-copy {
+      padding-bottom: var(--space-xl);
+    }
+
+    .s3:global(.is-3d) .s3-hero::before {
+      background: radial-gradient(ellipse 85% 42% at 40% 52%, color-mix(in srgb, var(--color-paper) 88%, transparent), transparent 80%);
+    }
+
+    .s3:global(.is-3d) .s3-copy::before {
+      background: linear-gradient(to top, color-mix(in srgb, var(--color-paper) 92%, transparent) 22%, transparent 42%);
+    }
+  }
+</style>

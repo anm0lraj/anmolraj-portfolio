@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AssetSlot from '../../components/AssetSlot.astro';
 import ConceptDiagram from '../../components/ConceptDiagram.astro';
 import Fill from '../../components/Fill.astro';
+import Playground from '../../components/Playground.astro';
 import { projects, type Project } from '../../content/projects';
 import { placeholders } from '../../content/site';
 
@@ -141,7 +142,7 @@ const sections = [
         <div class="solutions">
           {project.solutions.map((s, i) => (
             <figure class="solution" data-reveal>
-              <AssetSlot note={s.assetNote} image={s.image} />
+              <AssetSlot note={s.assetNote} image={s.image} video={s.video} />
               <figcaption>
                 <span class="solution-n">{String(i + 1).padStart(2, '0')}</span>
                 <span class="solution-text">
@@ -170,6 +171,8 @@ const sections = [
       </section>
     </article>
   </div>
+
+  {project.slug === 'rxd-design-system' && <Playground />}
 
   <section class="reflection" aria-labelledby="reflection-title">
     <div class="container" data-reveal>
