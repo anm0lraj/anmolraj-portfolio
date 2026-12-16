@@ -1,812 +1,858 @@
 ---
 /**
- * Home, as a swatch book. A 3D field of colour chips sits behind the opening
- * scenes: they start in chaos, sort into families, close into a fan and give
- * up one primary. Every scene after that owns a colour: full-bleed word slides,
- * flip-over project swatches, an experience ramp, token families, and a
- * colour picker in the footer.
+ * Home, as one design canvas. The page is a tool window: a toolbar, a layers
+ * panel, a properties panel and a canvas of frames. Scrolling pans and zooms
+ * the canvas from frame to frame, and twice pulls back into a tilted 3D view
+ * of the whole board. Two cursors, Anmol and Claude, work across it.
+ * Without motion the frames simply stack in reading order.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { projects } from '../content/projects';
-import { capabilities, experience, hero, profile } from '../content/site';
+import { about, capabilities, experience, hero, profile } from '../content/site';
 
-const slides = [
-  { word: hero.rotating[0], bg: 'var(--blue-500)', ink: 'var(--on-dark)', token: 'blue 500' },
-  { word: hero.rotating[1], bg: 'var(--teal-600)', ink: 'var(--on-dark)', token: 'teal 600' },
-  { word: hero.rotating[2], bg: 'var(--violet-500)', ink: 'var(--on-dark)', token: 'violet 500' },
-  { word: hero.rotating[3], bg: 'var(--amber-400)', ink: 'var(--amber-900)', token: 'amber 400' },
+// Frame grid positions (column, row, nudge) and the fill each one shows in the properties panel
+const frames = [
+  { id: 'hero', name: 'Hero', col: 0, row: 0, nudge: 0, fill: 'paper' },
+  { id: 'me', name: 'About me', col: 1, row: 0, nudge: -0.18, fill: 'paper' },
+  { id: 'system', name: 'Atoms to a page', col: 2, row: 0, nudge: 0.12, fill: 'paper' },
+  ...projects.map((p, i) => ({ id: `p-${p.slug}`, name: `${p.title.split(':')[0]} / case study`, col: i, row: 1, nudge: [0.06, -0.08, 0.16][i], fill: 'paper' })),
+  { id: 'history', name: 'Version history', col: 0.45, row: 2, nudge: 0, fill: 'paper' },
+  { id: 'assets', name: 'Assets', col: 1.6, row: 2, nudge: 0.1, fill: 'paper' },
+];
+// Camera steps: a frame id, or an overview
+const steps = ['hero', 'overview-tilt', 'me', 'system', ...projects.map((p) => `p-${p.slug}`), 'history', 'assets', 'overview'];
+
+const notes = [
+  { c: '#ffe58a', r: -3, t: `${profile.education.degree}, ${profile.education.school}` },
+  { c: '#ffc6d9', r: 2, t: 'Product/UX designer at Ramco Systems since March 2024' },
+  { c: '#bfe3ff', r: -1.5, t: 'Bangalore, working hybrid' },
+  { c: '#c9f0cf', r: 3, t: `Design tools over time: ${about.toolShift.map((t) => t.tool).join(', then ')}` },
 ];
 
-const swatch: Record<string, { name: string; hex: string; bg: string; ink: string }> = {
-  'srp-modernization': { name: 'blue 700', hex: '#1C3CB5', bg: 'var(--blue-700)', ink: 'var(--on-dark)' },
-  'rxd-design-system': { name: 'teal 600', hex: '#0B8A81', bg: 'var(--teal-600)', ink: 'var(--on-dark)' },
-  'ai-assisted-erp': { name: 'amber 400', hex: '#F3AC2C', bg: 'var(--amber-400)', ink: 'var(--amber-900)' },
-};
-
-const ramp = [
-  { step: '100', when: 'Mar 2024', what: 'Joined Ramco Systems as a UX design intern' },
-  { step: '300', when: 'Jul 2024', what: 'Full time as a Product/UX designer' },
-  { step: '500', when: 'Across', what: experience.points[0] },
-  { step: '700', when: 'Systems', what: experience.points[1] },
-  { step: '900', when: 'Now', what: 'Designing with Claude, including aviation applications, from Bangalore' },
+const versions = [
+  { v: 'v0.1', when: 'Mar 2024', what: 'Joined Ramco Systems as a UX design intern' },
+  { v: 'v1.0', when: 'Jul 2024', what: 'Full time as a Product/UX designer' },
+  { v: 'v1.4', when: 'Ongoing', what: experience.points[0] },
+  { v: 'v2.0', when: 'Ongoing', what: experience.points[1] },
+  { v: 'v3.0', when: 'Now', what: 'Designing with Claude, including aviation applications' },
 ];
-
-const families = [
-  { token: 'product-ux', bg: 'var(--blue-100)', ink: 'var(--blue-900)', dot: 'var(--blue-500)' },
-  { token: 'design-systems', bg: 'var(--teal-100)', ink: 'var(--teal-900)', dot: 'var(--teal-600)' },
-  { token: 'build', bg: 'var(--violet-100)', ink: 'var(--violet-900)', dot: 'var(--violet-500)' },
-  { token: 'ai-workflow', bg: 'var(--amber-100)', ink: 'var(--amber-900)', dot: 'var(--amber-400)' },
-];
-
-const rail = [
-  { href: '#top', c: 'var(--neutral-500)', label: 'Start' },
-  { href: '#designing', c: 'var(--blue-500)', label: 'Designing' },
-  { href: '#sort', c: 'var(--teal-600)', label: 'Sorting' },
-  { href: '#primary', c: 'var(--green-500)', label: 'Primary' },
-  { href: '#work', c: 'var(--amber-400)', label: 'Work' },
-  { href: '#ramp', c: 'var(--red-500)', label: 'Experience' },
-  { href: '#tokens', c: 'var(--violet-500)', label: 'Capabilities' },
-];
+const libColours = ['var(--blue-500)', 'var(--teal-600)', 'var(--violet-500)', 'var(--claude)'];
 ---
 
 <BaseLayout
   title={profile.name}
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
-  <div class="world" data-world>
-    <canvas class="world-canvas" data-world-canvas aria-hidden="true"></canvas>
-  </div>
-
-  <!-- 0 Start: chips in chaos -->
-  <section class="scene hero" data-scene="0" aria-labelledby="hero-title">
-    <div class="container">
-      <p class="token" data-hero-line>product designer / enterprise ux / systems</p>
-      <h1 id="hero-title" class="hero-name" data-name>
-        {profile.name.split('').map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>)}
-        <span class="visually-hidden">, {hero.headline}</span>
-      </h1>
-      <p class="hero-line" data-hero-line aria-hidden="true">{hero.headline}</p>
-      <div class="hero-actions" data-hero-line>
-        <a class="btn btn--primary" href="#work">See the work</a>
-        <a class="btn" href="/about">About me</a>
-      </div>
-      <p class="hint" aria-hidden="true">Scroll to sort the colours</p>
-    </div>
-  </section>
-
-  <!-- 1 Designing ___ : full-bleed colour slides -->
-  <section class="slides" id="designing" data-scene="1" data-slides aria-label="What I design">
-    <div class="slides-stage" data-slides-stage style={`--bg:${slides[0].bg}; --ink:${slides[0].ink}`}>
-      {slides.map((s, i) => (
-        <div class:list={['slide', { on: i === 0 }]} data-slide={i} data-bg={s.bg} data-ink={s.ink}>
-          <p class="token slide-token">{s.token}</p>
-          <p class="slide-line"><span class="slide-pre">Designing</span> <span class="slide-word">{s.word}</span></p>
-        </div>
-      ))}
-      <ol class="slide-dots" aria-hidden="true">{slides.map((_, i) => <li data-dot={i} class:list={{ on: i === 0 }}></li>)}</ol>
-    </div>
-  </section>
-
-  <!-- 2 Sorting -->
-  <section class="story" id="sort" data-scene="2" data-p-sort aria-labelledby="sort-title">
-    <div class="story-stick container">
-      <div class="steps">
-        <div class="step" data-p-step="0">
-          <p class="token">rxd / colour tokens</p>
-          <h2 id="sort-title">Colours that were almost the same.</h2>
-          <p>Mismatched tokens across products, each one a little different.</p>
-        </div>
-        <div class="step" data-p-step="1">
-          <p class="token">rxd / palette</p>
-          <h2>Sorted into families.</h2>
-          <p>Every shade mapped to one ramp in the palette, duplicates merged.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3 Primary -->
-  <section class="story" id="primary" data-scene="3" data-p-primary aria-labelledby="primary-title">
-    <div class="story-stick container">
-      <div class="steps">
-        <div class="step" data-p-step="2">
-          <p class="token">rxd / primary</p>
-          <h2 id="primary-title">Then one becomes primary.</h2>
-          <p>One blue, chosen once and used everywhere.</p>
-        </div>
-        <div class="step" data-p-step="3">
-          <p class="token">work / 3 swatches</p>
-          <h2>Three products. One way of working.</h2>
-          <p>Each one has its own colour below.</p>
-        </div>
-      </div>
-    </div>
-    <p class="p-tag" data-p-tag aria-hidden="true"><strong>Primary</strong> blue 500</p>
-  </section>
-
-  <!-- 4 Work: flip-over swatches -->
-  <section class="scene work" id="work" data-scene="4" aria-labelledby="work-title">
-    <div class="container">
-      <header class="head" data-reveal>
-        <p class="token">work / 3 swatches</p>
-        <h2 id="work-title">Selected work</h2>
-        <p class="head-sub">Hover a swatch to turn it over.</p>
-      </header>
-      <ul class="chips" role="list">
-        {projects.map((p, i) => {
-          const s = swatch[p.slug];
-          return (
-            <li class="chip-slot" style={`--i:${i}`} data-reveal>
-              <a class="chip" href={`/work/${p.slug}`} style={`--bg:${s.bg}; --ink:${s.ink}`} aria-labelledby={`chip-${p.slug}`}>
-                <span class="chip-inner">
-                  <span class="chip-face chip-front">
-                    <span class="chip-colour">
-                      <span class="chip-n" aria-hidden="true">{p.number}</span>
-                    </span>
-                    <span class="chip-label">
-                      <span class="token">{s.name} <b>{s.hex}</b></span>
-                      <span class="chip-title" id={`chip-${p.slug}`}>{p.title}</span>
-                    </span>
-                  </span>
-                  <span class="chip-face chip-back">
-                    <span class="token">{s.name}{p.status ? `, ${p.status.label.toLowerCase()}` : ''}</span>
-                    <span class="chip-desc">{p.cardDescription}</span>
-                    <span class="chip-tags">{p.tags.join(', ')}</span>
-                    <span class="chip-open">Open case study</span>
-                  </span>
-                </span>
-              </a>
-            </li>
-          );
-        })}
+  <div class="tool" data-tool data-steps={JSON.stringify(steps)}>
+    <nav class="layers" aria-label="Frames on this canvas">
+      <p class="panel-title">Layers</p>
+      <ol role="list">
+        {frames.map((f) => (
+          <li><a href={`#${f.id}`} data-layer={f.id}><span class="layer-icon" aria-hidden="true">#</span>{f.name}</a></li>
+        ))}
+      </ol>
+      <p class="panel-title panel-gap">Cursors</p>
+      <ul role="list" class="people">
+        <li><span class="dot" style="--c: var(--select)"></span>Anmol</li>
+        <li><span class="dot" style="--c: var(--claude)"></span>Claude</li>
       </ul>
-    </div>
-  </section>
+    </nav>
 
-  <!-- 5 Ramp -->
-  <section class="ramp" id="ramp" data-scene="5" aria-labelledby="ramp-title">
-    <header class="container ramp-head">
-      <p class="token">experience / blue ramp</p>
-      <h2 id="ramp-title">{experience.company}, {experience.duration}</h2>
-    </header>
-    <ol class="bands" role="list" data-bands>
-      {ramp.map((r, i) => (
-        <li class={`band b${r.step}`} style={`--i:${i}`}>
-          <div class="container band-inner">
-            <p class="token band-step">blue {r.step}</p>
-            <p class="band-when">{r.when}</p>
-            <p class="band-what">{r.what}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
+    <aside class="props" aria-hidden="true">
+      <p class="panel-title">Frame</p>
+      <p class="prop-name" data-prop-name>Hero</p>
+      <dl class="prop-grid">
+        <div><dt>X</dt><dd data-prop-x>0</dd></div>
+        <div><dt>Y</dt><dd data-prop-y>0</dd></div>
+        <div><dt>W</dt><dd data-prop-w>1000</dd></div>
+        <div><dt>H</dt><dd data-prop-h>640</dd></div>
+      </dl>
+      <p class="panel-title panel-gap">Fill</p>
+      <p class="prop-fill"><span class="swatch"></span>color/paper</p>
+      <p class="panel-title panel-gap">Auto layout</p>
+      <p class="prop-fill">Vertical, gap 24</p>
+    </aside>
 
-  <!-- 6 Tokens -->
-  <section class="scene tokens" id="tokens" data-scene="6" aria-labelledby="tokens-title">
-    <div class="container">
-      <header class="head" data-reveal>
-        <p class="token">capabilities / tokens</p>
-        <h2 id="tokens-title">What I bring to a team</h2>
-      </header>
-      <div class="pots">
-        {capabilities.map((cap, i) => {
-          const f = families[i];
-          return (
-            <div class="pot" style={`--t-bg:${f.bg}; --t-ink:${f.ink}; --t-dot:${f.dot}`} data-reveal>
-              <p class="token pot-var">--{f.token}</p>
-              <h3 class="pot-name">{cap.group}</h3>
-              <ul class="pot-list" role="list">{cap.items.map((it) => <li>{it}</li>)}</ul>
+    <div class="viewport" data-viewport>
+      <div class="plane" data-plane>
+        {frames.map((f) => (
+          <section class="frame" id={f.id} data-frame={f.id} data-col={f.col} data-row={f.row} data-nudge={f.nudge} aria-labelledby={`${f.id}-h`}>
+            <p class="frame-label" aria-hidden="true">{f.name}</p>
+            <div class="frame-body">
+              {f.id === 'hero' && (
+                <div class="f-hero">
+                  <p class="mono" data-hero-line>product designer / enterprise ux / systems</p>
+                  <div class="selected">
+                    <h1 id="hero-h" class="hero-name" data-name>
+                      {profile.name.split('').map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>)}
+                      <span class="visually-hidden">, {hero.headline}</span>
+                    </h1>
+                    <span class="h h1" aria-hidden="true"></span><span class="h h2" aria-hidden="true"></span><span class="h h3" aria-hidden="true"></span><span class="h h4" aria-hidden="true"></span>
+                    <span class="dims" aria-hidden="true">Heading, Space Grotesk 700</span>
+                  </div>
+                  <p class="hero-line" aria-hidden="true" data-hero-line>
+                    Designing <span class="swap" data-swap>{hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}</span><br />into clear, scalable experiences.
+                  </p>
+                  <div class="actions" data-hero-line>
+                    <a class="btn btn--primary" href="#p-srp-modernization">See the work</a>
+                    <a class="btn" href="/about">About me</a>
+                  </div>
+                  <span class="cursor cursor--a" aria-hidden="true" style="--x: 64%; --y: 20%"><i></i><b>Anmol</b></span>
+                  <span class="cursor cursor--c" aria-hidden="true" style="--x: 46%; --y: 66%"><i></i><b>Claude</b></span>
+                </div>
+              )}
+
+              {f.id === 'me' && (
+                <div class="f-me">
+                  <h2 id="me-h">Engineer by degree. Designer by practice.</h2>
+                  <ul class="notes" role="list">
+                    {notes.map((n) => <li style={`--c:${n.c}; --r:${n.r}deg`}>{n.t}</li>)}
+                  </ul>
+                  <span class="cursor cursor--c" aria-hidden="true" style="--x: 78%; --y: 30%"><i></i><b>Claude</b></span>
+                </div>
+              )}
+
+              {f.id === 'system' && (
+                <div class="f-sys">
+                  <h2 id="system-h">Atoms, then molecules, then a page.</h2>
+                  <div class="sys-cols">
+                    <div class="sys-col">
+                      <p class="mono">atoms</p>
+                      <span class="a-btn">Button</span>
+                      <span class="a-input">Search</span>
+                      <span class="a-check"><i></i>Checkbox</span>
+                      <span class="a-tag">Tag</span>
+                    </div>
+                    <div class="sys-col">
+                      <p class="mono">molecules</p>
+                      <span class="m-search"><span class="a-input">Search records</span><span class="a-btn">Go</span></span>
+                      <span class="m-row"><span class="a-check"><i></i></span><span class="bar w60"></span><span class="a-tag">Active</span></span>
+                    </div>
+                    <div class="sys-col sys-page">
+                      <p class="mono">page</p>
+                      <div class="page">
+                        <span class="m-search"><span class="a-input">Search records</span><span class="a-btn">Go</span></span>
+                        {[0, 1, 2, 3].map((k) => <span class="m-row" style={`--k:${k}`}><span class="a-check"><i></i></span><span class="bar w60"></span><span class="a-tag">{k % 2 ? 'Draft' : 'Active'}</span></span>)}
+                      </div>
+                    </div>
+                  </div>
+                  <p class="sys-note">How I think about RXD: reusable parts that let a whole product feel like one.</p>
+                  <span class="cursor cursor--a" aria-hidden="true" style="--x: 70%; --y: 78%"><i></i><b>Anmol</b></span>
+                </div>
+              )}
+
+              {projects.map((p, i) => f.id === `p-${p.slug}` && (
+                <div class="f-proj">
+                  <div class="proj-text">
+                    <p class="mono">case study {p.number}{p.status ? `, ${p.status.label.toLowerCase()}` : ''}</p>
+                    <h2 id={`${f.id}-h`}>{p.title}</h2>
+                    <p class="proj-desc">{p.cardDescription}</p>
+                    <p class="proj-tags">{p.tags.join(', ')}</p>
+                    <a class="btn btn--primary" href={`/work/${p.slug}`}>Open case study<span class="visually-hidden">: {p.title}</span></a>
+                  </div>
+                  <div class:list={['wire', `wire--${i}`]} aria-hidden="true">
+                    {i === 0 && (
+                      <>
+                        <span class="w-nav"></span>
+                        <span class="w-side">{[0, 1, 2, 3, 4].map(() => <i></i>)}</span>
+                        <span class="w-table">{[0, 1, 2, 3, 4, 5].map((k) => <i style={`--k:${k}`}><b></b><b></b><b></b></i>)}</span>
+                      </>
+                    )}
+                    {i === 1 && (
+                      <>
+                        <span class="w-nav"></span>
+                        <span class="w-grid">{[0, 1, 2, 3, 4, 5].map((k) => <i style={`--k:${k}`}><b></b><b></b></i>)}</span>
+                      </>
+                    )}
+                    {i === 2 && (
+                      <>
+                        <span class="w-nav"></span>
+                        <span class="w-form">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`}></i>)}</span>
+                        <span class="w-chat">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`}></i>)}</span>
+                      </>
+                    )}
+                  </div>
+                  <span class:list={['cursor', i % 2 ? 'cursor--c' : 'cursor--a']} aria-hidden="true" style="--x: 72%; --y: 58%"><i></i><b>{i % 2 ? 'Claude' : 'Anmol'}</b></span>
+                </div>
+              ))}
+
+              {f.id === 'history' && (
+                <div class="f-hist">
+                  <h2 id="history-h">Version history</h2>
+                  <p class="mono">{experience.company}, {experience.duration}</p>
+                  <ol class="versions" role="list">
+                    {versions.map((v, k) => (
+                      <li style={`--k:${k}`} class:list={{ current: k === versions.length - 1 }}>
+                        <span class="v">{v.v}</span>
+                        <span class="when">{v.when}</span>
+                        <span class="what">{v.what}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {f.id === 'assets' && (
+                <div class="f-assets">
+                  <h2 id="assets-h">Assets I bring to a team</h2>
+                  <div class="libs">
+                    {capabilities.map((c, k) => (
+                      <div class="lib">
+                        <p class="lib-name"><span class="lib-icon" style={`--c:${libColours[k]}`}></span>{c.group}</p>
+                        <ul role="list">{c.items.map((it) => <li><span class="comp-icon" aria-hidden="true"></span>{it}</li>)}</ul>
+                      </div>
+                    ))}
+                  </div>
+                  <p class="assets-note">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+                </div>
+              )}
             </div>
-          );
-        })}
+          </section>
+        ))}
       </div>
-      <p class="note">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+      <p class="canvas-hint" aria-hidden="true" data-hint>Scroll to move around the canvas</p>
     </div>
-  </section>
-
-  <nav class="rail" aria-label="Scenes on this page">
-    <ol role="list">
-      {rail.map((r, i) => (
-        <li><a href={r.href} style={`--c:${r.c}`} data-rail={i}><span class="visually-hidden">{r.label}</span><span class="rail-label" aria-hidden="true">{r.label}</span></a></li>
-      ))}
-    </ol>
-  </nav>
+  </div>
+  <div class="spacer" data-spacer aria-hidden="true"></div>
 </BaseLayout>
 
 <script>
-  import { initWorld } from '../scripts/scene3d';
   const root = document.documentElement;
+  const tool = document.querySelector<HTMLElement>('[data-tool]')!;
+  const plane = document.querySelector<HTMLElement>('[data-plane]')!;
+  const vp = document.querySelector<HTMLElement>('[data-viewport]')!;
+  const spacer = document.querySelector<HTMLElement>('[data-spacer]')!;
+  const frames = [...document.querySelectorAll<HTMLElement>('[data-frame]')];
+  const steps: string[] = JSON.parse(tool.dataset.steps ?? '[]');
+  const zoomEl = document.querySelector<HTMLElement>('[data-zoom]');
+  const layers = [...document.querySelectorAll<HTMLAnchorElement>('[data-layer]')];
+  const prop = (k: string) => document.querySelector<HTMLElement>(`[data-prop-${k}]`);
+
   const motion = root.classList.contains('motion-ok');
   if (motion) {
-    const go = () => initWorld();
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', go, { once: true });
+    tool.classList.add('is-canvas');
+    root.classList.add('canvas-mode');
+
+    type Cam = { x: number; y: number; s: number; tilt: number };
+    let cams: Cam[] = [];
+    let FW = 0;
+    let FH = 0;
+    const layout = () => {
+      FW = frames[0].offsetWidth;
+      FH = frames[0].offsetHeight;
+      const gapX = FW * 0.45;
+      const gapY = FH * 0.55;
+      const pos = new Map<string, { x: number; y: number }>();
+      frames.forEach((f) => {
+        const x = Number(f.dataset.col) * (FW + gapX);
+        const y = Number(f.dataset.row) * (FH + gapY) + Number(f.dataset.nudge) * FH;
+        f.style.transform = `translate(${x}px, ${y}px)`;
+        pos.set(f.dataset.frame!, { x, y });
+      });
+      const vw = vp.clientWidth;
+      const vh = vp.clientHeight;
+      const fit = Math.min(vw / (FW * 1.12), vh / (FH * 1.18));
+      const xs = [...pos.values()].map((p) => p.x);
+      const ys = [...pos.values()].map((p) => p.y);
+      const bw = Math.max(...xs) + FW - Math.min(...xs);
+      const bh = Math.max(...ys) + FH - Math.min(...ys);
+      const cx = Math.min(...xs) + bw / 2;
+      const cy = Math.min(...ys) + bh / 2;
+      const all = Math.min(vw / (bw * 1.08), vh / (bh * 1.08));
+      cams = steps.map((id) => {
+        if (id === 'overview-tilt') return { x: cx, y: cy, s: all * 1.35, tilt: 1 };
+        if (id === 'overview') return { x: cx, y: cy, s: all, tilt: 0 };
+        const p = pos.get(id)!;
+        return { x: p.x + FW / 2, y: p.y + FH / 2, s: fit, tilt: 0 };
+      });
+      spacer.style.height = `${(steps.length - 1) * window.innerHeight}px`;
+    };
+    layout();
+    addEventListener('resize', layout);
+
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    let last = -1;
+    let cur = { x: 0, y: 0, s: 1, tilt: 0 };
+    let first = true;
+    const isSmall = matchMedia('(max-width: 56rem)').matches;
+
+    const frame = () => {
+      requestAnimationFrame(frame);
+      const t = Math.max(0, scrollY / innerHeight);
+      const i = Math.min(Math.floor(t), steps.length - 1);
+      const j = Math.min(i + 1, steps.length - 1);
+      const k = ease(Math.min(1, Math.max(0, (t - i - 0.35) / 0.65)));
+      const a = cams[i];
+      const b = cams[j];
+      // zoom out a little in the middle of each move, like a real canvas pan
+      const dip = Math.sin(Math.PI * k) * (i === j ? 0 : 0.28);
+      const target = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: lerp(a.s, b.s, k) * (1 - dip), tilt: lerp(a.tilt, b.tilt, k) };
+      const q = first ? 1 : 0.14;
+      first = false;
+      cur = { x: lerp(cur.x, target.x, q), y: lerp(cur.y, target.y, q), s: lerp(cur.s, target.s, q), tilt: lerp(cur.tilt, target.tilt, q) };
+      const vw = vp.clientWidth;
+      const vh = vp.clientHeight;
+      const tiltX = cur.tilt * (isSmall ? 40 : 52);
+      const tiltZ = cur.tilt * -18;
+      plane.style.transform = `translate(${vw / 2}px, ${vh / 2}px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${cur.s}) translate(${-cur.x}px, ${-cur.y}px)`;
+      tool.style.setProperty('--tilt', String(cur.tilt));
+      if (zoomEl) zoomEl.textContent = `${Math.round(cur.s * 100)}%`;
+
+      const active = steps[k > 0.5 ? j : i];
+      if (active !== steps[last]) {
+        last = steps.indexOf(active);
+        frames.forEach((f) => f.classList.toggle('active', f.dataset.frame === active));
+        tool.classList.toggle('is-overview', active.startsWith('overview'));
+        layers.forEach((l) => {
+          const on = l.dataset.layer === active;
+          l.classList.toggle('on', on);
+          if (on) l.setAttribute('aria-current', 'location');
+          else l.removeAttribute('aria-current');
+        });
+        const f = frames.find((x) => x.dataset.frame === active);
+        const name = prop('name');
+        if (name) name.textContent = f ? (f.querySelector('.frame-label')?.textContent ?? '') : 'Canvas';
+        const m = f ? (f.style.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/) ?? []) : [];
+        prop('x')!.textContent = f ? String(Math.round(Number(m[1]))) : '0';
+        prop('y')!.textContent = f ? String(Math.round(Number(m[2]))) : '0';
+        prop('w')!.textContent = String(FW);
+        prop('h')!.textContent = String(FH);
+      }
+    };
+    frame();
+
+    // Jump to a frame: layers panel links and keyboard focus
+    const goTo = (id: string, smooth = true) => {
+      const s = steps.indexOf(id);
+      if (s >= 0) scrollTo({ top: s * innerHeight, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+      const id = a.getAttribute('href')!.slice(1);
+      if (steps.includes(id)) a.addEventListener('click', (e) => { e.preventDefault(); goTo(id); });
+    });
+    plane.addEventListener('focusin', (e) => {
+      const f = (e.target as HTMLElement).closest<HTMLElement>('[data-frame]');
+      if (f && !f.classList.contains('active')) goTo(f.dataset.frame!, false);
+    });
   }
-
-  // Designing ___ slides: the word and the colour change as you scroll
-  const sec = document.querySelector<HTMLElement>('[data-slides]');
-  const stage = document.querySelector<HTMLElement>('[data-slides-stage]');
-  const slides = [...document.querySelectorAll<HTMLElement>('[data-slide]')];
-  const dots = [...document.querySelectorAll<HTMLElement>('[data-dot]')];
-  let cur = 0;
-  const onScroll = () => {
-    if (!sec || !stage) return;
-    const r = sec.getBoundingClientRect();
-    const t = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-    const i = Math.floor(t * slides.length);
-    if (i !== cur) {
-      cur = i;
-      slides.forEach((s, k) => s.classList.toggle('on', k === i));
-      dots.forEach((d, k) => d.classList.toggle('on', k === i));
-      stage.style.setProperty('--bg', slides[i].dataset.bg!);
-      stage.style.setProperty('--ink', slides[i].dataset.ink!);
-    }
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // Ramp bands slide in
-  const bands = document.querySelector('[data-bands]');
-  if (bands) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { bands.classList.add('in'); o.disconnect(); } }, { threshold: 0.2 }).observe(bands);
-
-  // Rail: mark the scene in view
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail]')];
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const i = Number((e.target as HTMLElement).dataset.scene);
-    links.forEach((l, k) => { l.classList.toggle('on', k === i); if (k === i) l.setAttribute('aria-current', 'step'); else l.removeAttribute('aria-current'); });
-  }), { rootMargin: '-45% 0px -45% 0px' });
-  document.querySelectorAll('[data-scene]').forEach((s) => io.observe(s));
 </script>
 
 <style>
-  .world {
+  /* ---------- Tool window ---------- */
+  .tool {
+    position: relative;
+    background:
+      radial-gradient(var(--canvas-dot) 1px, transparent 1.4px) 0 0 / 22px 22px,
+      var(--canvas);
+  }
+
+  .layers,
+  .props {
+    display: none;
+  }
+
+  .viewport {
+    position: relative;
+  }
+
+  .plane {
+    display: grid;
+    gap: var(--space-2xl);
+    padding: var(--space-2xl) var(--gutter);
+    max-width: calc(1000px + 2 * var(--gutter));
+    margin-inline: auto;
+  }
+
+  .canvas-hint {
+    display: none;
+  }
+
+  /* canvas mode: the window is fixed, scrolling moves the camera */
+  .tool.is-canvas {
     position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    transition: opacity 400ms var(--ease-out);
+    inset: var(--nav-height) 0 0 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 230px;
   }
 
-  .world-canvas {
-    width: 100%;
-    height: 100%;
+  .is-canvas .layers,
+  .is-canvas .props {
     display: block;
+    z-index: 2;
+    padding: var(--space-md);
+    background: var(--chrome);
+    color: var(--chrome-ink);
+    font-size: 0.82rem;
+    overflow-y: auto;
   }
 
-  .token {
+  .is-canvas .layers { grid-area: 1 / 1; border-right: 1px solid var(--chrome-2); }
+  .is-canvas .props { grid-area: 1 / 3; border-left: 1px solid var(--chrome-2); }
+  .is-canvas .viewport { grid-area: 1 / 2; }
+
+  .is-canvas .viewport {
+    overflow: hidden;
+    perspective: 1800px;
+  }
+
+  .is-canvas .plane {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    max-width: none;
+    margin: 0;
+    transform-origin: 0 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .is-canvas .frame {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1000px;
+    height: 640px;
+  }
+
+  .is-canvas .canvas-hint {
+    display: block;
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--chrome);
+    color: var(--chrome-ink);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .spacer { height: 0; }
+
+  :global(html.canvas-mode) :global(.site-footer) {
+    margin-top: 100vh;
+  }
+
+  .panel-title {
+    color: var(--chrome-muted);
+    font-size: 0.72rem;
+    margin-bottom: var(--space-xs);
+  }
+
+  .panel-gap { margin-top: var(--space-lg); }
+
+  .layers ol,
+  .people {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .layers a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: var(--chrome-ink);
+    text-decoration: none;
+  }
+
+  .layers a:hover { background: var(--chrome-2); }
+  .layers a.on { background: var(--select); color: #fff; }
+  .layers a:focus-visible { outline: 2px solid var(--select); outline-offset: 1px; }
+
+  .layer-icon { font-family: var(--font-mono); color: var(--chrome-muted); }
+  .layers a.on .layer-icon { color: #fff; }
+
+  .people li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+
+  .prop-name { font-weight: 600; margin-bottom: var(--space-sm); }
+
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .prop-grid div {
+    display: flex;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--chrome-2);
     font-family: var(--font-mono);
-    font-size: var(--text-small);
+  }
+
+  .prop-grid dt { color: var(--chrome-muted); }
+
+  .prop-fill { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--chrome-muted); }
+
+  /* ---------- Frames ---------- */
+  .frame {
+    position: relative;
+    min-width: 0;
+  }
+
+  .frame-label {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .frame.active .frame-label { color: var(--select); }
+
+  .frame-body {
+    position: relative;
+    height: 100%;
+    min-height: 560px;
+    padding: 56px;
+    background: var(--paper-2);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 30px 60px -30px rgb(0 0 0 / 0.35);
+    overflow: hidden;
+    transition: box-shadow 400ms var(--ease-out);
+  }
+
+  .frame.active .frame-body {
+    box-shadow: 0 0 0 2px var(--select), 0 40px 80px -30px rgb(0 0 0 / 0.4);
+  }
+
+  .is-canvas .frame-body { min-height: 0; }
+
+  .tool.is-overview .frame-body {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 60px 80px -30px rgb(0 0 0 / 0.45);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 14px;
     color: var(--color-muted);
   }
 
-  .scene {
-    position: relative;
-    z-index: 1;
-    min-height: 100vh;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    padding-block: calc(var(--nav-height) + var(--space-xl)) var(--space-3xl);
-  }
-
-  .scene > .container {
-    width: 100%;
-  }
-
-  /* ---------- 0 Hero ---------- */
-  .hero .container {
-    position: relative;
-  }
-
-  .hero .container::before {
-    content: '';
-    position: absolute;
-    inset: -80px 30% -80px -120px;
-    z-index: -1;
-    background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, var(--color-paper) 90%, transparent) 30%, transparent 70%);
-  }
-
-  .hero-name {
-    max-width: none;
-    margin-top: var(--space-sm);
-    font-size: clamp(4.25rem, 1rem + 11vw, 12rem);
-    font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 0.86;
-    white-space: nowrap;
-    overflow: hidden;
-    padding-bottom: 0.06em;
-  }
-
-  .ch { display: inline-block; }
-
-  .hero-line {
-    margin-top: var(--space-md);
-    max-width: 22ch;
-    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.25rem);
-    font-weight: 650;
-    letter-spacing: -0.025em;
-    line-height: 1.12;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin-top: var(--space-xl);
+  .frame h2 {
+    font-size: 52px;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    max-width: 18ch;
   }
 
   .btn {
     display: inline-flex;
     align-items: center;
-    min-height: 50px;
+    min-height: 48px;
     padding: 0 22px;
-    border-radius: 14px;
-    border: 2px solid var(--color-ink);
+    border-radius: 10px;
+    border: 1.5px solid var(--color-ink);
     background: var(--paper-2);
     color: var(--color-ink);
-    font-weight: 650;
-    text-decoration: none;
-    box-shadow: 4px 4px 0 var(--color-ink);
-    transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
-  }
-
-  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink); }
-  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-ink); }
-  .btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
-
-  .btn--primary {
-    background: var(--blue-500);
-    color: var(--on-dark);
-  }
-
-  .hint {
-    margin-top: var(--space-2xl);
-    font-size: var(--text-small);
-    color: var(--color-muted);
-  }
-
-  /* ---------- 1 Slides ---------- */
-  .slides {
-    position: relative;
-    z-index: 1;
-    height: 400vh;
-  }
-
-  .slides-stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    display: grid;
-    place-items: center;
-    background: var(--bg);
-    color: var(--ink);
-    transition: background-color 600ms var(--ease-out), color 600ms var(--ease-out);
-    overflow: hidden;
-  }
-
-  .slide {
-    grid-area: 1 / 1;
-    width: min(100% - 2 * var(--gutter), 1100px);
-    opacity: 0;
-    transform: translateY(40px);
-    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
-  }
-
-  .slide.on {
-    opacity: 1;
-    transform: none;
-  }
-
-  .slide-token {
-    color: inherit;
-    opacity: 0.75;
-  }
-
-  .slide-line {
-    margin-top: var(--space-sm);
-    font-size: clamp(2.75rem, 1rem + 7vw, 8rem);
-    font-weight: 800;
-    letter-spacing: -0.05em;
-    line-height: 0.92;
-  }
-
-  .slide-pre {
-    font-weight: 300;
-  }
-
-  .slide-word {
-    text-decoration: underline;
-    text-decoration-thickness: 0.06em;
-    text-underline-offset: 0.12em;
-  }
-
-  .slide-dots {
-    position: absolute;
-    bottom: var(--space-xl);
-    left: 50%;
-    display: flex;
-    gap: 8px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-    transform: translateX(-50%);
-  }
-
-  .slide-dots li {
-    width: 28px;
-    height: 6px;
-    border-radius: 3px;
-    background: currentColor;
-    opacity: 0.3;
-    transition: opacity 300ms, width 300ms var(--ease-out);
-  }
-
-  .slide-dots li.on { opacity: 1; width: 48px; }
-
-  /* ---------- 2–3 Story over the chips ---------- */
-  .story {
-    position: relative;
-    z-index: 1;
-  }
-
-  .world:global(.is-3d) ~ .story {
-    height: 200vh;
-  }
-
-  .story-stick {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: clamp(var(--space-xl), 10vh, var(--space-3xl));
-    pointer-events: none;
-  }
-
-  .steps {
-    display: grid;
-    max-width: 30rem;
-  }
-
-  .step {
-    padding: var(--space-lg);
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
-    backdrop-filter: blur(6px);
-  }
-
-  .step h2 {
-    margin-block: var(--space-xs) var(--space-sm);
-    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
-  }
-
-  .step p:last-child { color: var(--color-muted); }
-
-  .steps { gap: var(--space-md); }
-
-  .world:global(.is-3d) ~ .story .step {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: translateY(16px);
-    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
-  }
-
-  .world:global(.is-3d) ~ .story .step:global(.on) {
-    opacity: 1;
-    transform: none;
-  }
-
-  .p-tag {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 2;
-    padding: 6px 12px;
-    border-radius: 8px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 300ms var(--ease-out);
-  }
-
-  .p-tag:global(.on) { opacity: 1; }
-
-  /* ---------- 4 Work ---------- */
-  .work {
-    background: var(--color-paper);
-  }
-
-  .head {
-    margin-bottom: var(--space-xl);
-  }
-
-  .head h2 {
-    margin-top: var(--space-xs);
-    font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.5rem);
-  }
-
-  .head-sub {
-    margin-top: var(--space-xs);
-    color: var(--color-muted);
-  }
-
-  .chips {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-lg);
-  }
-
-  .chip-slot:nth-child(2) { margin-top: var(--space-2xl); }
-  .chip-slot:nth-child(3) { margin-top: calc(var(--space-2xl) * 2); }
-
-  .chip {
-    display: block;
-    height: 520px;
-    perspective: 1400px;
-    color: inherit;
-    text-decoration: none;
-    border-radius: 16px;
-  }
-
-  .chip:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 6px;
-  }
-
-  .chip-inner {
-    position: relative;
-    display: block;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 700ms cubic-bezier(0.3, 1.3, 0.5, 1);
-  }
-
-  .chip:hover .chip-inner,
-  .chip:focus-visible .chip-inner {
-    transform: rotateY(180deg);
-  }
-
-  .chip-face {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    border-radius: 16px;
-    overflow: hidden;
-    backface-visibility: hidden;
-    box-shadow: 0 1px 0 var(--color-rule), 0 24px 44px -26px rgb(0 0 0 / 0.45);
-  }
-
-  .chip-colour {
-    flex: 1;
-    padding: var(--space-lg);
-    background: var(--bg);
-    color: var(--ink);
-  }
-
-  .chip-n {
-    display: block;
-    font-size: clamp(5rem, 3rem + 6vw, 9rem);
-    font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 0.85;
-  }
-
-  .chip-label {
-    display: grid;
-    gap: var(--space-2xs);
-    padding: var(--space-md) var(--space-lg) var(--space-lg);
-    background: var(--paper-2);
-  }
-
-  .chip-label b { color: var(--color-ink); font-weight: 500; margin-left: 6px; }
-
-  .chip-title {
-    font-size: var(--text-h3);
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-
-  .chip-back {
-    transform: rotateY(180deg);
-    gap: var(--space-md);
-    padding: var(--space-lg);
-    background: var(--bg);
-    color: var(--ink);
-  }
-
-  .chip-back .token { color: inherit; opacity: 0.8; }
-
-  .chip-desc {
-    font-size: var(--text-lead);
     font-weight: 600;
-    line-height: 1.35;
+    font-size: 17px;
+    text-decoration: none;
   }
 
-  .chip-tags { font-size: var(--text-meta); opacity: 0.85; }
+  .btn:hover { background: var(--color-surface); }
+  .btn--primary { background: var(--select); border-color: var(--select); color: #fff; }
+  .btn--primary:hover { background: #1f47d6; }
+  .btn:focus-visible { outline: 3px solid var(--select); outline-offset: 3px; }
 
-  .chip-open {
-    margin-top: auto;
-    align-self: flex-start;
-    padding: 10px 16px;
-    border-radius: 12px;
-    background: var(--ink);
-    color: var(--bg);
-    font-weight: 700;
+  /* cursors */
+  .cursor {
+    --cc: var(--select);
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: inline-flex;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 3;
+    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.2));
   }
 
-  /* ---------- 5 Ramp ---------- */
-  .ramp {
+  .cursor--c { --cc: var(--claude); }
+
+  .cursor i {
+    width: 0;
+    height: 0;
+    border-left: 9px solid var(--cc);
+    border-right: 9px solid transparent;
+    border-bottom: 20px solid transparent;
+  }
+
+  .cursor b {
+    margin: 16px 0 0 -4px;
+    padding: 4px 9px;
+    border-radius: 6px 6px 6px 2px;
+    background: var(--cc);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  :global(html.motion-ok) .frame.active .cursor {
+    animation: wander 5s var(--ease-in-out) infinite alternate;
+  }
+
+  @keyframes wander {
+    0% { transform: translate(0, 0); }
+    40% { transform: translate(-60px, 24px); }
+    100% { transform: translate(30px, -18px); }
+  }
+
+  /* ---------- Hero frame ---------- */
+  .f-hero { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+
+  .selected {
     position: relative;
-    z-index: 1;
-    background: var(--color-paper);
-    padding-top: var(--section-gap);
+    align-self: flex-start;
+    margin-top: 18px;
+    padding: 4px 10px;
+    outline: 1.5px solid var(--select);
   }
 
-  .ramp-head h2 {
-    margin-top: var(--space-xs);
-    margin-bottom: var(--space-xl);
-    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+  .h {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: var(--paper-2);
+    border: 1.5px solid var(--select);
   }
 
-  .bands {
+  .h1 { left: -5px; top: -5px; }
+  .h2 { right: -5px; top: -5px; }
+  .h3 { left: -5px; bottom: -5px; }
+  .h4 { right: -5px; bottom: -5px; }
+
+  .dims {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--select);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .hero-name {
+    font-size: 132px;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: none;
+  }
+
+  .ch { display: inline-block; }
+
+  .hero-line {
+    margin-top: 44px;
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .swap { display: inline-grid; vertical-align: bottom; color: var(--select); }
+  .swap-word { grid-area: 1 / 1; white-space: nowrap; opacity: 0; transform: translateY(0.4em); transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); }
+  .swap-word.on { opacity: 1; transform: none; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+
+  /* ---------- About me frame ---------- */
+  .f-me { position: relative; height: 100%; }
+  .notes {
     list-style: none;
     padding: 0;
-    margin: 0;
-  }
-
-  .band {
-    min-height: 18vh;
-    display: flex;
-    align-items: center;
-    padding-block: var(--space-lg);
-  }
-
-  .band-inner {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 8rem 13rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: var(--space-lg);
-  }
-
-  .band-step { color: inherit; opacity: 0.75; }
-  .band-when { white-space: nowrap; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; }
-  .band-what { font-size: var(--text-lead); font-weight: 500; max-width: 46ch; }
-
-  .b100 { background: var(--blue-100); color: var(--blue-900); }
-  .b300 { background: var(--blue-300); color: var(--blue-900); }
-  .b500 { background: var(--blue-500); color: var(--on-dark); }
-  .b700 { background: var(--blue-700); color: var(--on-dark); }
-  .b900 { background: var(--blue-900); color: var(--on-dark); }
-
-  :global(html.motion-ok) .band {
-    transform: translateX(-102%);
-    transition: transform 900ms var(--ease-out);
-    transition-delay: calc(var(--i) * 110ms);
-  }
-
-  :global(html.motion-ok) .bands:global(.in) .band { transform: none; }
-
-  .ramp { overflow-x: clip; }
-
-  /* ---------- 6 Tokens ---------- */
-  .tokens { background: var(--color-paper); }
-
-  .pots {
+    margin: 40px 0 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-md);
+    gap: 22px;
+    max-width: 720px;
   }
 
-  .pot {
-    padding: var(--space-xl);
-    border-radius: 22px;
-    background: var(--t-bg);
-    color: var(--t-ink);
-  }
-
-  .pot-var { color: inherit; opacity: 0.75; }
-
-  .pot-name {
-    margin-top: var(--space-2xs);
-    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-  }
-
-  .pot-list {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-md) 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-  }
-
-  .pot-list li {
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--t-dot);
-    color: var(--on-dark);
-    font-size: var(--text-meta);
-    font-weight: 600;
-  }
-
-  .note { margin-top: var(--space-lg); color: var(--color-muted); }
-
-  /* ---------- Rail ---------- */
-  .rail {
-    position: fixed;
-    right: 14px;
-    top: 50%;
-    z-index: 200;
-    transform: translateY(-50%);
-  }
-
-  .rail ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-
-  .rail a {
-    position: relative;
-    display: block;
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
+  .notes li {
+    min-height: 150px;
+    padding: 20px;
     background: var(--c);
-    box-shadow: 0 0 0 2px var(--paper-2);
-    transition: transform var(--dur-short) var(--ease-out);
+    color: #1d1d1f;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.35;
+    transform: rotate(var(--r));
+    box-shadow: 0 12px 20px -14px rgb(0 0 0 / 0.4);
   }
 
-  .rail a.on { transform: scale(1.45) translateX(-3px); }
-  .rail a:hover { transform: scale(1.3); }
-  .rail a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  :global(html.motion-ok) .notes li {
+    transition: transform 600ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 300ms;
+  }
 
-  .rail-label {
-    position: absolute;
-    right: 26px;
-    top: 50%;
-    padding: 2px 8px;
-    border-radius: 6px;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    font-size: 0.72rem;
-    white-space: nowrap;
-    transform: translateY(-50%);
+  :global(html.motion-ok) .tool.is-canvas .frame:not(.active) .notes li {
+    transform: rotate(var(--r)) translateY(30px) scale(0.9);
+    opacity: 0.5;
+  }
+
+  /* ---------- Atoms to a page ---------- */
+  .f-sys { position: relative; height: 100%; }
+  .sys-cols {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1.4fr;
+    gap: 28px;
+    margin-top: 36px;
+  }
+
+  .sys-col { display: grid; align-content: start; gap: 14px; }
+
+  .a-btn { display: inline-flex; justify-self: start; padding: 9px 16px; border-radius: 8px; background: var(--select); color: #fff; font-weight: 600; font-size: 15px; }
+  .a-input { display: inline-flex; padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--color-rule-strong); color: var(--color-muted); font-size: 15px; min-width: 0; flex: 1; }
+  .a-check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+  .a-check i { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--select); }
+  .a-tag { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--blue-100); color: var(--blue-900); font-size: 13px; font-weight: 600; }
+  .m-search { display: flex; gap: 8px; }
+  .m-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-rule); }
+  .bar { height: 10px; border-radius: 5px; background: var(--color-rule-strong); }
+  .w60 { flex: 1; }
+  .page { display: grid; gap: 10px; padding: 16px; border-radius: 12px; border: 1.5px dashed var(--select); }
+
+  .sys-note { position: absolute; bottom: 0; left: 0; font-size: 18px; color: var(--color-muted); max-width: 40ch; }
+
+  :global(html.motion-ok) .page > * {
+    transition: transform 700ms var(--ease-out), opacity 500ms var(--ease-out);
+    transition-delay: calc(var(--k, 0) * 120ms + 200ms);
+  }
+
+  :global(html.motion-ok) .tool.is-canvas .frame:not(.active) .page > * {
+    transform: translateX(-260px);
     opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--dur-short);
   }
 
-  .rail a:hover .rail-label,
-  .rail a:focus-visible .rail-label { opacity: 1; }
-
-  /* ---------- Small screens ---------- */
-  @media (max-width: 64rem) {
-    .chips { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
-    .chip-slot:nth-child(n) { margin-top: 0; }
-    .chip { height: 440px; }
+  /* ---------- Project frames ---------- */
+  .f-proj {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 40px;
+    align-items: center;
   }
 
-  @media (max-width: 40rem) {
-    .pots { grid-template-columns: minmax(0, 1fr); }
-    .band-inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
-    .rail { right: 6px; }
-    .rail a { width: 12px; height: 12px; }
+  .proj-text h2 { margin-block: 10px 18px; font-size: 48px; }
+  .proj-desc { font-size: 19px; line-height: 1.45; color: var(--color-muted); }
+  .proj-tags { margin-block: 16px 28px; font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); }
+
+  .wire {
+    position: relative;
+    height: 420px;
+    border-radius: 14px;
+    border: 1.5px solid var(--color-rule-strong);
+    background: var(--color-paper);
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: 40px minmax(0, 1fr);
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+
+  .w-nav { grid-column: 1 / -1; background: var(--color-ink); opacity: 0.9; }
+  .w-side { display: grid; align-content: start; gap: 10px; padding: 14px 12px; border-right: 1px solid var(--color-rule); }
+  .w-side i { height: 9px; border-radius: 4px; background: var(--color-rule-strong); }
+  .w-table { display: grid; align-content: start; gap: 10px; padding: 16px; }
+  .w-table i { display: grid; grid-template-columns: 2fr 1fr 0.6fr; gap: 12px; padding: 12px; border-radius: 8px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--color-rule); }
+  .w-table b, .w-grid b { height: 9px; border-radius: 4px; background: var(--color-rule-strong); }
+  .w-table i b:last-child { background: var(--select); }
+
+  .wire--1 { grid-template-columns: minmax(0, 1fr); }
+  .w-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px; }
+  .w-grid i { display: grid; align-content: end; gap: 8px; padding: 12px; border-radius: 10px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--color-rule); }
+  .w-grid i:nth-child(3n + 1) b:first-child { background: var(--teal-600); }
+
+  .wire--2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .w-form { display: grid; align-content: start; gap: 14px; padding: 18px; }
+  .w-form i { height: 38px; border-radius: 8px; border: 1.5px solid var(--color-rule-strong); }
+  .w-chat { display: grid; align-content: end; gap: 10px; padding: 16px; border-left: 1px solid var(--color-rule); background: var(--paper-2); }
+  .w-chat i { height: 34px; border-radius: 12px; background: var(--color-rule); width: 80%; }
+  .w-chat i:nth-child(even) { justify-self: end; background: var(--amber-100); width: 65%; }
+
+  :global(html.motion-ok) .wire i {
+    transition: transform 600ms var(--ease-out), opacity 400ms var(--ease-out);
+    transition-delay: calc(var(--k, 0) * 90ms + 250ms);
+  }
+
+  :global(html.motion-ok) .tool.is-canvas .frame:not(.active) .wire i {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+
+  /* ---------- Version history ---------- */
+  .f-hist h2 { margin-bottom: 6px; }
+  .versions { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 4px; }
+
+  .versions li {
+    display: grid;
+    grid-template-columns: 70px 110px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+
+  .versions li:hover { background: var(--color-surface); }
+  .versions li.current { background: color-mix(in srgb, var(--select) 12%, var(--paper-2)); box-shadow: inset 3px 0 0 var(--select); }
+  .v { font-family: var(--font-mono); font-size: 14px; color: var(--select); }
+  .when { font-weight: 700; }
+
+  /* ---------- Assets ---------- */
+  .libs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-top: 28px; }
+  .lib-name { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
+  .lib-icon { width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
+  .lib ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .lib li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; background: var(--color-surface); font-size: 14px; }
+  .comp-icon { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--claude); }
+  .assets-note { margin-top: 24px; color: var(--color-muted); font-size: 16px; }
+
+  /* ---------- Small screens: tall frames, no side panels ---------- */
+  @media (max-width: 56rem) {
+    .tool.is-canvas { grid-template-columns: minmax(0, 1fr); }
+    .is-canvas .viewport { grid-area: 1 / 1; }
+    .is-canvas .layers, .is-canvas .props { display: none; }
+    .is-canvas .frame { width: 380px; height: 720px; }
+    .frame-body { padding: 28px; }
+    .frame h2, .proj-text h2 { font-size: 34px; }
+    .hero-name { font-size: 64px; }
+    .hero-line { font-size: 21px; margin-top: 30px; }
+    .f-proj { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; }
+    .wire { height: 200px; }
+    .proj-desc { font-size: 16px; }
+    .notes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .notes li { min-height: 0; font-size: 16px; }
+    .sys-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .sys-col:first-child { display: none; }
+    .sys-note { position: static; margin-top: 16px; font-size: 15px; }
+    .versions li { grid-template-columns: 50px minmax(0, 1fr); font-size: 15px; }
+    .versions .what { grid-column: 1 / -1; }
+    .libs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .lib li { font-size: 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .chip-inner, .slides-stage, .slide { transition: none; }
+    .swap-word { transition: none; }
   }
 </style>

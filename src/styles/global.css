@@ -61,7 +61,8 @@ h4 {
 
 h1,
 h2 {
-  font-weight: 750;
+  font-family: var(--font-display);
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 0.98;
 }

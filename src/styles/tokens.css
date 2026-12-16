@@ -1,10 +1,10 @@
-/* Hallmark · v2 · theme: custom (world: palette) · idea: "the site is a swatch book: chaos sorted into families, one primary chosen, every scene owns a colour" · vibe: "chromatic, confident, design-tool, tactile" · faces: Bricolage Grotesque, JetBrains Mono (token names, the material) · posture: Expressive · axes: light/grotesk/multi-chromatic */
-/* Hallmark · critique: full-bleed colour scenes, one idea each; objects are swatch chips that flip, a ramp, token pots and a colour picker */
+/* Hallmark · v2 · theme: custom (world: canvas) · idea: "the site is one infinite design canvas; scrolling pans and zooms between frames while two cursors, Anmol and Claude, work on it" · vibe: "design tool, precise, playful, spatial" · faces: Space Grotesk (frames), Inter (tool chrome), JetBrains Mono (dimensions, the material) · posture: Expressive · axes: light-canvas/dark-chrome/blue-selection */
+/* Hallmark · critique: the tool chrome is the frame of the whole site; selection boxes, handles, dimensions and comments carry the content */
 /* Hallmark · waive 54 · the hero role line `PRODUCT DESIGNER · ENTERPRISE UX · SYSTEMS` is specified verbatim in Anmol's brief §6 · the user's own words outrank the floor */
 
 :root {
   /* Colour (values from PORTFOLIO_BRIEF.md §5) */
-  --color-paper: #fbfaf7;
+  --color-paper: #f6f6f8;
   --paper-2: #ffffff;
   --color-ink: #171717;
   --color-muted: #666666;
@@ -24,8 +24,16 @@
   --color-placeholder-bg: #f6f6f3;
 
   /* Type */
-  --font-sans: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --chrome: #1f2024;
+  --chrome-2: #2a2b31;
+  --chrome-ink: #e9e9ee;
+  --chrome-muted: #9a9ba6;
+  --canvas: #e8e8ec;
+  --canvas-dot: #c9c9d1;
+  --select: #315efb;
+  --claude: #d97757;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   /* Colour families (option F). The same values in light and dark: they are swatches. */
@@ -113,5 +121,7 @@
   --color-placeholder: #8d8f96;
   --color-placeholder-bg: #17181d;
   --paper-2: #1a1c22;
+  --canvas: #15161a;
+  --canvas-dot: #2c2d35;
   color-scheme: dark;
 }

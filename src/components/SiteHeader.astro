@@ -10,7 +10,7 @@ const resumeHref = contact.resume ?? '/about#resume';
 
 <header class="site-header" id="top">
   <nav class="container nav" aria-label="Primary">
-    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{profile.name}</a>
+    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}><span class="mark" aria-hidden="true">#</span>{profile.name}<span class="file" aria-hidden="true">/ portfolio</span></a>
     <ul class="nav-links" role="list">
       <li><a href="/#work" aria-current={isWork ? 'page' : undefined}>Work</a></li>
       <li><a href="/about" aria-current={isAbout ? 'page' : undefined}>About</a></li>
@@ -20,6 +20,7 @@ const resumeHref = contact.resume ?? '/about#resume';
           {...(contact.resume ? { target: '_blank', rel: 'noopener' } : {})}
         >Resume{contact.resume && <span class="visually-hidden"> (PDF, opens in a new tab)</span>}</a>
       </li>
+      <li class="zoom" aria-hidden="true"><span data-zoom>100%</span></li>
       <li>
         <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
           <span class="tt-track" aria-hidden="true"><span class="tt-knob"></span></span>
@@ -78,15 +79,47 @@ const resumeHref = contact.resume ?? '/about#resume';
 
   .mark {
     display: grid;
-    grid-template-columns: repeat(2, 9px);
-    gap: 2px;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--select);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
   }
 
-  .mark i { height: 9px; border-radius: 2px; }
-  .mark i:nth-child(1) { background: var(--blue-500); }
-  .mark i:nth-child(2) { background: var(--amber-400); }
-  .mark i:nth-child(3) { background: var(--teal-600); }
-  .mark i:nth-child(4) { background: var(--red-500); }
+  .file {
+    color: var(--chrome-muted);
+    font-weight: 400;
+  }
+
+  @media (max-width: 40rem) {
+    .zoom, .file { display: none; }
+  }
+
+  .zoom {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--chrome-muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--chrome-2);
+  }
+
+  .site-header {
+    --color-paper: var(--chrome);
+    --color-ink: var(--chrome-ink);
+    --color-muted: var(--chrome-muted);
+    --color-rule: var(--chrome-2);
+    color: var(--chrome-ink);
+    background: var(--chrome);
+    backdrop-filter: none;
+  }
+
+  .site-header a {
+    color: var(--chrome-ink);
+  }
 
   .nav-links {
     display: flex;
