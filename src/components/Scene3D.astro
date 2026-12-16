@@ -12,10 +12,10 @@ import { projects } from '../content/projects';
 import { hero, profile } from '../content/site';
 
 const chapters = [
-  { head: 'Enterprise products arrive tangled.', body: 'Many modules, dense records and actions with real consequences.' },
-  { head: 'I find the structure.', body: 'Workflows mapped end to end, before any single screen.' },
-  { head: 'Then I turn it into systems.', body: 'Patterns and components that help a whole product feel like one.' },
-  { head: 'Three products. One way of working.', body: 'Pick a layer to open its case study.' },
+  { head: 'Colours that were almost the same.', body: 'Mismatched tokens across products, each one a little different.' },
+  { head: 'Sorted into families.', body: 'Every shade mapped to one ramp in the palette, duplicates merged.' },
+  { head: 'Then one becomes primary.', body: 'One blue, chosen once and used everywhere.' },
+  { head: 'Three products. One palette.', body: 'Pick a strip to open its case study.' },
 ];
 ---
 
@@ -45,7 +45,7 @@ const chapters = [
         <Button href="#work">Explore selected work</Button>
         <Button href="/about" variant="secondary">About me</Button>
       </div>
-      <p class="s3-hint" aria-hidden="true">Scroll to bring order</p>
+      <p class="s3-hint" aria-hidden="true">Scroll to sort the palette</p>
     </div>
 
     <div class="container s3-copy" aria-hidden="true">
@@ -59,6 +59,8 @@ const chapters = [
         ))}
       </ol>
     </div>
+
+    <p class="s3-tag" data-s3-tag aria-hidden="true"><strong>Primary</strong> blue 500</p>
 
     <nav class="s3-labels" aria-label="Case studies">
       {projects.map((p, i) => (
@@ -326,6 +328,7 @@ const chapters = [
     display: block;
     position: absolute;
     inset: 0;
+    z-index: 2;
     pointer-events: none;
   }
 
@@ -359,6 +362,30 @@ const chapters = [
   .s3-label.hot {
     border-color: var(--color-accent);
     color: var(--color-accent);
+  }
+
+  .s3-tag {
+    display: none;
+  }
+
+  .s3:global(.is-3d) .s3-tag {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: var(--space-xs) var(--space-sm);
+    z-index: 2;
+    border-radius: var(--radius-sm);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: var(--text-meta);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-out);
+  }
+
+  .s3:global(.is-3d) .s3-tag.on {
+    opacity: 1;
   }
 
   .s3-label-n {

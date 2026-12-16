@@ -1,310 +1,280 @@
 /**
- * Landing-page 3D scene: interface tiles in chaos assemble into three stacked
- * product screens as the visitor scrolls. Loaded only when WebGL works and
- * motion is allowed; otherwise the section stays plain HTML.
+ * Landing-page 3D scene, palette story.
+ * Hundreds of near-duplicate colour chips drift in chaos. On scroll the
+ * duplicates merge away and the rest sort into colour families, the families
+ * close into a swatch fan, one blue is lifted out as the primary, and three
+ * strips carry the case studies.
  */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-
-type Kind = 'bar' | 'panel' | 'accent' | 'line' | 'chip';
-type Rect = [number, number, number, number, Kind]; // gx, gz, gw, gd on a 12 x 8 grid
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const band = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 
-/* Abstract layouts, one per case study. Shapes only: no real product screens. */
-function srpLayout(): Rect[] {
-  const r: Rect[] = [[0, 0, 12, 0.9, 'bar'], [0, 0.9, 2.2, 7.1, 'panel']];
-  for (let i = 0; i < 6; i++) r.push([0.3, 1.4 + i * 0.7, 1.6, 0.35, 'line']);
-  r.push([2.6, 1.2, 6.6, 0.55, 'line'], [9.6, 1.2, 2.1, 0.55, 'accent']);
-  for (let i = 0; i < 6; i++) {
-    r.push([2.6, 2.1 + i * 0.95, 9.1, 0.75, 'panel']);
-    r.push([2.9, 2.3 + i * 0.95, 2.4, 0.35, 'line'], [6, 2.3 + i * 0.95, 1.6, 0.35, 'line'], [10.2, 2.3 + i * 0.95, 1.2, 0.35, i % 3 === 0 ? 'accent' : 'chip']);
-  }
-  return r;
-}
+/* Families: hue (deg), peak saturation. Index 1 is the site's blue. */
+const FAMILIES: [number, number][] = [
+  [220, 0.06], // neutral
+  [227, 0.92], // blue
+  [182, 0.62], // teal
+  [146, 0.5], // green
+  [38, 0.88], // amber
+  [4, 0.74], // red
+  [266, 0.6], // violet
+];
+const STEPS = 9; // 100 .. 900
+const PRIMARY = { family: 1, step: 4 }; // blue 500
+const PROJECT_STRIPS = [1, 3, 5];
 
-function rxdLayout(): Rect[] {
-  const r: Rect[] = [[0, 0, 12, 0.9, 'bar']];
-  for (let row = 0; row < 2; row++) {
-    for (let c = 0; c < 4; c++) {
-      const x = 0.4 + c * 2.9;
-      const z = 1.3 + row * 3.35;
-      r.push([x, z, 2.6, 3, 'panel']);
-      r.push([x + 0.3, z + 0.4, 2, 0.5, (row + c) % 3 === 0 ? 'accent' : 'chip']);
-      r.push([x + 0.3, z + 1.2, 1.6, 0.3, 'line'], [x + 0.3, z + 1.7, 1.1, 0.3, 'line']);
-    }
-  }
-  return r;
-}
-
-function aiLayout(): Rect[] {
-  const r: Rect[] = [[0, 0, 12, 0.9, 'bar']];
-  for (let i = 0; i < 5; i++) r.push([0.4, 1.4 + i * 1.25, 1.6, 0.3, 'line'], [0.4, 1.8 + i * 1.25, 6.4, 0.6, 'panel']);
-  r.push([0.4, 7.6 - 0.15, 2, 0.4, 'accent']);
-  r.push([7.4, 1.2, 4.3, 6.6, 'panel']);
-  const bubbles: [number, number, Kind][] = [[3, 0.6, 'chip'], [2.4, 0.6, 'accent'], [3.4, 0.9, 'chip'], [2, 0.6, 'accent']];
-  let z = 1.5;
-  bubbles.forEach(([w, d, k], i) => {
-    r.push([i % 2 ? 11.4 - w : 7.7, z, w, d, k]);
-    z += d + 0.35;
-  });
-  r.push([7.7, 6.9, 3.7, 0.55, 'line']);
-  return r;
+function shade(f: number, j: number, out: THREE.Color) {
+  const [h, s] = FAMILIES[f];
+  const l = 0.95 - (j / (STEPS - 1)) * 0.78;
+  const sat = s * (1 - Math.abs(j - 4) / 10);
+  out.setHSL(h / 360, sat, l, THREE.SRGBColorSpace);
+  if (f === PRIMARY.family && j === PRIMARY.step) out.set('#315efb');
+  return out;
 }
 
 export function initScene3D() {
   const section = document.querySelector<HTMLElement>('[data-s3]');
   const canvas = section?.querySelector<HTMLCanvasElement>('[data-s3-canvas]');
   if (!section || !canvas) return;
-
   const probe = document.createElement('canvas');
   if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
 
   section.classList.add('is-3d');
   const stage = section.querySelector<HTMLElement>('.s3-stage')!;
   const heroEl = section.querySelector<HTMLElement>('[data-s3-hero]')!;
+  const tag = section.querySelector<HTMLElement>('[data-s3-tag]');
   const chapters = [...section.querySelectorAll<HTMLElement>('[data-s3-chapter]')];
   const labels = [...section.querySelectorAll<HTMLAnchorElement>('[data-s3-label]')];
   const isSmall = window.matchMedia('(max-width: 56rem)').matches;
 
-  /* ---------- Renderer, scene, camera ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(isSmall ? 50 : 38, 1, 0.1, 100);
-
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x444466, 1.4);
-  const key = new THREE.DirectionalLight(0xffffff, 2.2);
-  key.position.set(6, 10, 8);
-  const rim = new THREE.DirectionalLight(0x9db0ff, 1.2);
-  rim.position.set(-8, 4, -6);
-  scene.add(hemi, key, rim);
-
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a90, 2.1));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(4, 8, 10);
+  scene.add(key);
   const pivot = new THREE.Group();
   scene.add(pivot);
 
-  /* ---------- Colours from the site's tokens ---------- */
-  const palette = { paper: new THREE.Color(), ink: new THREE.Color(), accent: new THREE.Color(), surface: new THREE.Color(), rule: new THREE.Color() };
-  const readPalette = () => {
-    const cs = getComputedStyle(document.documentElement);
-    const get = (v: string) => cs.getPropertyValue(v).trim();
-    palette.paper.set(get('--color-paper'));
-    palette.ink.set(get('--color-ink'));
-    palette.accent.set(get('--color-accent'));
-    palette.surface.set(get('--color-surface'));
-    palette.rule.set(get('--color-rule-strong'));
-    scene.fog = new THREE.Fog(palette.paper, 16, 34);
-  };
+  /* ---------- Chips ---------- */
+  interface Chip { f: number; j: number; extra: boolean; base: THREE.Color; cx: number; cy: number; cz: number; rx: number; ry: number; rz: number; delay: number; phase: number }
+  const chips: Chip[] = [];
+  const rand = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  const chaos = () =>
+    isSmall
+      ? { cx: (rand() - 0.5) * 12, cy: (rand() - 0.5) * 13 + 1.5, cz: (rand() - 0.5) * 8 - 3 }
+      : rand() < 0.85
+        ? { cx: -1.5 + rand() * 13, cy: (rand() - 0.5) * 10 + 0.5, cz: (rand() - 0.5) * 9 - 2 }
+        : { cx: (rand() - 0.5) * 22, cy: (rand() - 0.5) * 10, cz: -8 - rand() * 5 };
+  const spin = () => ({ rx: (rand() - 0.5) * Math.PI * 1.8, ry: (rand() - 0.5) * Math.PI * 1.8, rz: (rand() - 0.5) * Math.PI * 1.8 });
 
-  /* ---------- Tiles ---------- */
-  const layers = [srpLayout(), rxdLayout(), aiLayout()];
-  const W = 6.4;
-  const D = 4.3;
-  const toLocal = (gx: number, gz: number, gw: number, gd: number) => ({
-    x: (gx + gw / 2) / 12 * W - W / 2,
-    z: (gz + gd / 2) / 8 * D - D / 2,
-    w: (gw / 12) * W * 0.96,
-    d: (gd / 8) * D * 0.92,
+  FAMILIES.forEach((_, f) => {
+    for (let j = 0; j < STEPS; j++) {
+      chips.push({ f, j, extra: false, base: shade(f, j, new THREE.Color()), ...chaos(), ...spin(), delay: rand(), phase: rand() * 6.28 });
+    }
   });
+  // Near-duplicates: the mismatched tokens that get merged away
+  const extras = isSmall ? 70 : 150;
+  for (let k = 0; k < extras; k++) {
+    const f = Math.floor(rand() * FAMILIES.length);
+    const j = Math.floor(rand() * STEPS);
+    const c = shade(f, j, new THREE.Color());
+    const hsl = { h: 0, s: 0, l: 0 };
+    c.getHSL(hsl);
+    c.setHSL(hsl.h + (rand() - 0.5) * 0.04, clamp01(hsl.s + (rand() - 0.5) * 0.2), clamp01(hsl.l + (rand() - 0.5) * 0.08));
+    chips.push({ f, j, extra: true, base: c, ...chaos(), ...spin(), delay: rand(), phase: rand() * 6.28 });
+  }
+  const primaryIndex = PRIMARY.family * STEPS + PRIMARY.step;
 
-  interface Tile { layer: number; kind: Kind; x: number; z: number; w: number; d: number; h: number; lift: number; cx: number; cy: number; cz: number; rx: number; ry: number; rz: number; delay: number; phase: number }
-  const tiles: Tile[] = [];
-  const rand = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
-
-  layers.forEach((rects, li) => {
-    rects.forEach(([gx, gz, gw, gd, kind]) => {
-      const l = toLocal(gx, gz, gw, gd);
-      const raised = kind !== 'panel' && kind !== 'bar';
-      const spreadX = isSmall ? 6 : 11;
-      tiles.push({
-        layer: li, kind, ...l,
-        h: kind === 'panel' ? 0.07 : kind === 'bar' ? 0.09 : 0.06,
-        lift: raised ? 0.09 : 0.04,
-        // Desktop keeps most of the chaos clear of the name on the left; a few drift far behind it
-        ...(isSmall
-          ? { cx: (rand() - 0.5) * spreadX * 2, cy: (rand() - 0.5) * 11 + 1.5, cz: (rand() - 0.5) * 8 - 3 }
-          : rand() < 0.85
-            ? { cx: -1.5 + rand() * 13, cy: (rand() - 0.5) * 10 + 0.5, cz: (rand() - 0.5) * 9 - 2 }
-            : { cx: (rand() - 0.5) * 22, cy: (rand() - 0.5) * 10, cz: -8 - rand() * 5 }),
-        rx: (rand() - 0.5) * Math.PI * 1.6,
-        ry: (rand() - 0.5) * Math.PI * 1.6,
-        rz: (rand() - 0.5) * Math.PI * 1.6,
-        delay: rand(),
-        phase: rand() * Math.PI * 2,
-      });
-    });
-  });
-
-  const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.12);
-  const mat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 });
-  const mesh = new THREE.InstancedMesh(geo, mat, tiles.length);
+  const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.08);
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0 });
+  const mesh = new THREE.InstancedMesh(geo, mat, chips.length);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   pivot.add(mesh);
 
-  // One translucent plate per layer: the "screen" the tiles land on
-  const plateMat = layers.map(() => new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0 }));
-  const plates = layers.map((_, i) => {
-    const m = new THREE.Mesh(new RoundedBoxGeometry(W + 0.35, 0.05, D + 0.35, 3, 0.12), plateMat[i]);
-    m.userData.index = i;
-    pivot.add(m);
-    return m;
-  });
-
-  const colourTiles = () => {
-    const c = new THREE.Color();
-    tiles.forEach((t, i) => {
-      if (t.kind === 'bar') c.copy(palette.ink);
-      else if (t.kind === 'accent') c.copy(palette.accent);
-      else if (t.kind === 'panel') c.copy(palette.surface).lerp(palette.paper, 0.35);
-      else if (t.kind === 'chip') c.copy(palette.rule);
-      else c.copy(palette.rule).lerp(palette.ink, 0.25);
-      mesh.setColorAt(i, c);
-    });
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    plateMat.forEach((m) => m.color.copy(palette.paper).lerp(palette.surface, 0.5));
+  /* ---------- Layout targets ---------- */
+  const CHIP_W = 1.0;
+  const CHIP_H = 0.56;
+  const GAP_Y = 0.6;
+  const FAN_PIVOT = new THREE.Vector3(0, -3.3, 0);
+  const gridPos = (f: number, j: number, v: THREE.Vector3) => v.set((f - 3) * 1.18, 2.4 - j * 0.66, 0);
+  const fanAngle = (f: number, open: number) => -(f - 3) * 0.19 * open;
+  const fanPos = (f: number, j: number, open: number, lift: number, v: THREE.Vector3) => {
+    const a = fanAngle(f, open);
+    const ly = 0.9 + (STEPS - 1 - j) * GAP_Y;
+    return v.set(FAN_PIVOT.x - Math.sin(a) * ly, FAN_PIVOT.y + Math.cos(a) * ly, f * 0.05 + lift);
   };
-  readPalette();
-  colourTiles();
-  new MutationObserver(() => { readPalette(); colourTiles(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  /* ---------- Layout ---------- */
+  /* ---------- Resize, input ---------- */
   const resize = () => {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+    camera.aspect = stage.clientWidth / stage.clientHeight;
     camera.updateProjectionMatrix();
   };
   resize();
   window.addEventListener('resize', resize);
-
-  /* ---------- Input ---------- */
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   window.addEventListener('pointermove', (e) => {
     pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
   }, { passive: true });
 
-  const raycaster = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-  let hot = -1;
-  let labelsOn = false;
-  canvas.style.pointerEvents = 'auto';
-  canvas.addEventListener('pointermove', (e) => {
-    if (!labelsOn) return;
-    const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
-    const hit = raycaster.intersectObjects(plates)[0];
-    hot = hit ? (hit.object.userData.index as number) : -1;
-    canvas.style.cursor = hot >= 0 ? 'pointer' : '';
-    labels.forEach((l, i) => l.classList.toggle('hot', i === hot));
-  });
-  canvas.addEventListener('click', () => {
-    if (labelsOn && hot >= 0) window.location.href = labels[hot].href;
-  });
-
   /* ---------- Frame ---------- */
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
-  const qChaos = new THREE.Quaternion();
+  const qa = new THREE.Quaternion();
+  const qb = new THREE.Quaternion();
   const e3 = new THREE.Euler();
   const pos = new THREE.Vector3();
+  const tA = new THREE.Vector3();
+  const tB = new THREE.Vector3();
   const scl = new THREE.Vector3();
-  const tmp = new THREE.Vector3();
-  const identity = new THREE.Quaternion();
+  const col = new THREE.Color();
+  const grey = new THREE.Color();
+  const zAxis = new THREE.Vector3(0, 0, 1);
 
-  const camFrom = new THREE.Vector3(0, 1.5, isSmall ? 20 : 17);
-  const camTo = isSmall ? new THREE.Vector3(8.6, 12.2, 16.2) : new THREE.Vector3(7.8, 7.4, 10);
-  // Where the camera aims: as the screens assemble, they slide right on desktop
-  // (chapter copy sits bottom-left) and up on mobile (copy sits below).
-  const lookFrom = new THREE.Vector3(0, 0.4, 0);
-  const lookTo = isSmall ? new THREE.Vector3(0.6, -2.4, 0) : new THREE.Vector3(-1.7, -0.2, 0);
+  const camFrom = new THREE.Vector3(0, 0.6, isSmall ? 21 : 16);
+  const camTo = isSmall ? new THREE.Vector3(1.0, 1.4, 21.5) : new THREE.Vector3(2.4, 1.0, 14.8);
+  const lookFrom = new THREE.Vector3(0, 0.3, 0);
+  const lookTo = isSmall ? new THREE.Vector3(0, -2.6, 0) : new THREE.Vector3(-2.7, -0.5, 0);
   const look = new THREE.Vector3();
+  const primaryAt = isSmall ? new THREE.Vector3(0.2, 1.6, 4) : new THREE.Vector3(1.6, 1.4, 4.5);
 
   const progress = () => {
     const r = section.getBoundingClientRect();
     return clamp01(-r.top / (r.height - window.innerHeight));
   };
+  const place = (el: HTMLElement, v: THREE.Vector3, dx: number) => {
+    v.project(camera);
+    const x = (v.x * 0.5 + 0.5) * stage.clientWidth + dx;
+    const y = (-v.y * 0.5 + 0.5) * stage.clientHeight;
+    const cx = Math.max(12, Math.min(x, stage.clientWidth - el.offsetWidth - 16));
+    el.style.transform = `translate(${cx}px, ${y - el.offsetHeight / 2}px)`;
+  };
 
   let running = false;
   let raf = 0;
   let t0 = 0;
-  let smoothP = 0;
+  let sp = 0;
 
   const frame = () => {
     raf = requestAnimationFrame(frame);
     const time = (performance.now() - t0) / 1000;
-    const p = progress();
-    smoothP += (p - smoothP) * 0.12;
-    const sp = smoothP;
+    sp += (progress() - sp) * 0.12;
 
-    // HTML layers
     const heroFade = 1 - band(sp, 0.03, 0.12);
     heroEl.style.opacity = String(heroFade);
     heroEl.style.transform = `translateY(${-40 * (1 - heroFade)}px)`;
     heroEl.style.visibility = heroFade < 0.02 ? 'hidden' : 'visible';
-    const ch = sp < 0.12 ? -1 : sp < 0.36 ? 0 : sp < 0.56 ? 1 : sp < 0.76 ? 2 : 3;
+    const ch = sp < 0.12 ? -1 : sp < 0.36 ? 0 : sp < 0.56 ? 1 : sp < 0.78 ? 2 : 3;
     chapters.forEach((c, i) => c.classList.toggle('on', i === ch));
 
-    // Camera and pivot
-    const camT = ease(band(sp, 0.1, 0.7));
-    camera.position.lerpVectors(camFrom, camTo, camT);
+    const camT = ease(band(sp, 0.1, 0.62));
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
-    camera.position.x += pointer.x * 0.8;
+    camera.position.lerpVectors(camFrom, camTo, camT);
+    camera.position.x += pointer.x * 0.9;
     camera.position.y += -pointer.y * 0.5;
     look.lerpVectors(lookFrom, lookTo, camT);
     camera.lookAt(look);
-    const orbit = band(sp, 0.78, 1);
-    pivot.rotation.y = (1 - camT) * time * 0.06 + orbit * 0.5;
+    pivot.rotation.y = (1 - camT) * Math.sin(time * 0.2) * 0.25 + Math.sin(time * 0.5) * 0.04 * camT;
 
-    // Layers: tight stack once assembled, then pulled apart
-    const spread = 0.35 + 1.45 * ease(band(sp, 0.6, 0.8));
-    const plateOpacity = band(sp, 0.42, 0.62);
+    const fan = ease(band(sp, 0.46, 0.62));
+    const lift = ease(band(sp, 0.6, 0.74)) * (1 - ease(band(sp, 0.8, 0.92)));
+    const final = ease(band(sp, 0.8, 0.94));
+    const open = 1 + final * 0.55;
 
-    plates.forEach((pl, i) => {
-      pl.position.set(0, (i - 1) * -spread, 0);
-      (pl.material as THREE.MeshStandardMaterial).opacity = plateOpacity * 0.92;
-      pl.visible = plateOpacity > 0.01;
-    });
-
-    tiles.forEach((t, i) => {
-      const a = ease(band(sp, 0.12 + t.delay * 0.18, 0.4 + t.delay * 0.18));
+    chips.forEach((c, i) => {
+      const a = ease(band(sp, 0.13 + c.delay * 0.14, 0.32 + c.delay * 0.14));
       const drift = 1 - a;
-      const fy = (t.layer - 1) * -spread + t.lift + t.h / 2;
+
+      // chaos
       pos.set(
-        t.cx + Math.sin(time * 0.4 + t.phase) * 0.35 * drift,
-        t.cy + Math.cos(time * 0.35 + t.phase) * 0.35 * drift,
-        t.cz,
+        c.cx + Math.sin(time * 0.4 + c.phase) * 0.4 * drift,
+        c.cy + Math.cos(time * 0.33 + c.phase) * 0.4 * drift,
+        c.cz,
       );
-      tmp.set(t.x, fy, t.z);
-      pos.lerp(tmp, a);
-      e3.set(t.rx + time * 0.1 * drift, t.ry + time * 0.08 * drift, t.rz);
-      qChaos.setFromEuler(e3);
-      q.slerpQuaternions(qChaos, identity, a);
-      scl.set(t.w, t.h, t.d);
+      e3.set(c.rx + time * 0.15 * drift, c.ry + time * 0.12 * drift, c.rz);
+      qa.setFromEuler(e3);
+
+      // grid then fan
+      gridPos(c.f, c.j, tA);
+      const projectStrip = PROJECT_STRIPS.includes(c.f);
+      fanPos(c.f, c.j, open, projectStrip ? final * 0.5 : 0, tB);
+      tA.lerp(tB, fan);
+      pos.lerp(tA, a);
+      qb.setFromAxisAngle(zAxis, fanAngle(c.f, open) * fan);
+      q.slerpQuaternions(qa, qb, a);
+
+      let sx = CHIP_W;
+      let sy = CHIP_H;
+      let sz = 0.08;
+      const s0 = 0.62 + 0.38 * a;
+      if (c.extra) {
+        const gone = 1 - band(sp, 0.26 + c.delay * 0.16, 0.36 + c.delay * 0.16);
+        sx *= s0 * gone; sy *= s0 * gone; sz *= gone;
+      } else {
+        sx *= s0; sy *= s0;
+      }
+
+      // the primary chip lifts out, turns to face you and grows
+      if (i === primaryIndex) {
+        pos.lerp(primaryAt, lift);
+        q.slerp(qb.identity(), lift);
+        const g = 1 + lift * 1.6;
+        sx *= g; sy *= g * 1.5; sz *= 1 + lift;
+      }
+
+      // dim everything but the blue family while the primary is chosen,
+      // then everything but the three project strips
+      col.copy(c.base);
+      const dimPrimary = c.f === PRIMARY.family ? 0 : lift * 0.75;
+      const dimFinal = projectStrip ? 0 : final * 0.6;
+      const dim = Math.max(dimPrimary, dimFinal);
+      if (dim > 0) {
+        const hsl = { h: 0, s: 0, l: 0 };
+        c.base.getHSL(hsl);
+        grey.setHSL(hsl.h, hsl.s * 0.12, 0.5 + hsl.l * 0.42);
+        col.lerp(grey, dim);
+      }
+      mesh.setColorAt(i, col);
+
+      scl.set(sx, sy, sz);
       m4.compose(pos, q, scl);
       mesh.setMatrixAt(i, m4);
     });
     mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 
-    // Labels pinned to each layer's right edge
-    labelsOn = sp > 0.8;
+    // HTML: primary tag beside the lifted chip, project labels at strip tips
+    if (tag) {
+      tag.classList.toggle('on', lift > 0.6);
+      tA.copy(primaryAt).add(tB.set(1.5, 0.3, 0));
+      pivot.localToWorld(tA);
+      place(tag, tA, 8);
+    }
+    const labelsOn = final > 0.6;
     labels.forEach((l, i) => {
-      tmp.set(W / 2 + 0.2, (i - 1) * -spread, D / 2 - 0.4);
-      pivot.localToWorld(tmp);
-      tmp.project(camera);
-      const x = (tmp.x * 0.5 + 0.5) * stage.clientWidth;
-      const y = (-tmp.y * 0.5 + 0.5) * stage.clientHeight;
-      const leftSide = Math.min(isSmall ? x : x + 12, stage.clientWidth - l.offsetWidth - 16);
-      l.style.transform = `translate(${leftSide}px, ${y - l.offsetHeight / 2}px)`;
+      const f = PROJECT_STRIPS[i];
+      if (isSmall) {
+        // phones: a tidy list under the fan instead of crowded strip tips
+        tA.copy(FAN_PIVOT);
+        pivot.localToWorld(tA);
+        tA.project(camera);
+        const y = (-tA.y * 0.5 + 0.5) * stage.clientHeight + 28 + i * (l.offsetHeight + 8);
+        l.style.transform = `translate(${(stage.clientWidth - l.offsetWidth) / 2}px, ${y}px)`;
+      } else {
+        fanPos(f, -0.6, open, 0.5, tA);
+        pivot.localToWorld(tA);
+        place(l, tA, -l.offsetWidth / 2);
+      }
       l.classList.toggle('on', labelsOn);
       l.tabIndex = labelsOn ? 0 : -1;
     });
@@ -314,8 +284,7 @@ export function initScene3D() {
 
   const start = () => { if (!running) { running = true; if (!t0) t0 = performance.now(); frame(); } };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
-
   new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? start() : stop())).observe(section);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : progress() < 1 && start()));
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   start();
 }
