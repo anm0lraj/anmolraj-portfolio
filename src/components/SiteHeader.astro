@@ -10,7 +10,7 @@ const resumeHref = contact.resume ?? '/about#resume';
 
 <header class="site-header" id="top">
   <nav class="container nav" aria-label="Primary">
-    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}><span class="mark" aria-hidden="true">#</span>{profile.name}<span class="file" aria-hidden="true">/ portfolio</span></a>
+    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}><span class="mark" aria-hidden="true">ar</span>{profile.name}</a>
     <ul class="nav-links" role="list">
       <li><a href="/#work" aria-current={isWork ? 'page' : undefined}>Work</a></li>
       <li><a href="/about" aria-current={isAbout ? 'page' : undefined}>About</a></li>
@@ -20,7 +20,6 @@ const resumeHref = contact.resume ?? '/about#resume';
           {...(contact.resume ? { target: '_blank', rel: 'noopener' } : {})}
         >Resume{contact.resume && <span class="visually-hidden"> (PDF, opens in a new tab)</span>}</a>
       </li>
-      <li class="zoom" aria-hidden="true"><span data-zoom>100%</span></li>
       <li>
         <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle>
           <span class="tt-track" aria-hidden="true"><span class="tt-knob"></span></span>
@@ -48,9 +47,8 @@ const resumeHref = contact.resume ?? '/about#resume';
     position: sticky;
     top: 0;
     z-index: 300;
-    background: color-mix(in srgb, var(--color-paper) 82%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--color-rule);
+    background: color-mix(in srgb, var(--color-paper) 80%, transparent);
+    backdrop-filter: blur(10px);
   }
 
   .nav {
@@ -80,45 +78,14 @@ const resumeHref = contact.resume ?? '/about#resume';
   .mark {
     display: grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
-    background: var(--select);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-  }
-
-  .file {
-    color: var(--chrome-muted);
-    font-weight: 400;
-  }
-
-  @media (max-width: 40rem) {
-    .zoom, .file { display: none; }
-  }
-
-  .zoom {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--chrome-muted);
-    padding: 4px 8px;
-    border-radius: 6px;
-    background: var(--chrome-2);
-  }
-
-  .site-header {
-    --color-paper: var(--chrome);
-    --color-ink: var(--chrome-ink);
-    --color-muted: var(--chrome-muted);
-    --color-rule: var(--chrome-2);
-    color: var(--chrome-ink);
-    background: var(--chrome);
-    backdrop-filter: none;
-  }
-
-  .site-header a {
-    color: var(--chrome-ink);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--marker);
+    color: var(--marker-ink);
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 800;
   }
 
   .nav-links {
@@ -153,7 +120,9 @@ const resumeHref = contact.resume ?? '/about#resume';
     right: 0;
     bottom: 8px;
     height: 2px;
-    background: var(--color-accent);
+    background: var(--marker);
+    z-index: -1;
+    height: 8px;
   }
 
   .theme-toggle {

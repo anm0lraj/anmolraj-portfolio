@@ -5,40 +5,29 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer" id="contact">
-  <div class="container">
-    <p class="frame-name">Contact <span>1440 × auto</span></p>
-    <div class="board">
-      <h2 class="footer-head">Leave a comment on your next product.</h2>
-      <ul class="pins" role="list">
-        <li class="pin" style="--x:4%; --y:0px">
-          <span class="avatar" aria-hidden="true">AR</span>
-          <div class="bubble">
-            <p class="who">Anmol <span>email</span></p>
-            <p>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Fill text={placeholders.email} />}</p>
-          </div>
-        </li>
-        <li class="pin" style="--x:30%; --y:40px">
-          <span class="avatar" aria-hidden="true">AR</span>
-          <div class="bubble">
-            <p class="who">Anmol <span>LinkedIn</span></p>
-            <p>
-              {contact.linkedin ? (
-                <a href={contact.linkedin} rel="me noopener" target="_blank">{contact.linkedin.replace(/^https?:\/\/(www\.)?/, '')}<span class="visually-hidden"> (opens in a new tab)</span></a>
-              ) : (
-                <Fill text={placeholders.linkedin} />
-              )}
-            </p>
-          </div>
-        </li>
-        <li class="pin" style="--x:58%; --y:4px">
-          <span class="avatar" aria-hidden="true">AR</span>
-          <div class="bubble">
-            <p class="who">Anmol <span>based in</span></p>
-            <p>{profile.location}</p>
-          </div>
-        </li>
-      </ul>
-    </div>
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
+  </div>
+  <div class="container inner">
+    <h2 class="footer-head">Let’s make the complex feel <mark>simple</mark>.</h2>
+    <ul class="doors" role="list">
+      <li>
+        <span class="k">Email</span>
+        {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Fill text={placeholders.email} />}
+      </li>
+      <li>
+        <span class="k">LinkedIn</span>
+        {contact.linkedin ? (
+          <a href={contact.linkedin} rel="me noopener" target="_blank">{contact.linkedin.replace(/^https?:\/\/(www\.)?/, '')}<span class="visually-hidden"> (opens in a new tab)</span></a>
+        ) : (
+          <Fill text={placeholders.linkedin} />
+        )}
+      </li>
+      <li>
+        <span class="k">Based in</span>
+        <span>{profile.location}</span>
+      </li>
+    </ul>
     <div class="footer-base">
       <p>© <span data-year>{year}</span> {profile.name}</p>
       <a href="#top" class="back-top">Back to top</a>
@@ -54,92 +43,101 @@ const year = new Date().getFullYear();
   .site-footer {
     position: relative;
     z-index: 3;
-    padding-block: var(--space-3xl) var(--space-xl);
-    background:
-      radial-gradient(var(--canvas-dot) 1px, transparent 1.4px) 0 0 / 22px 22px,
-      var(--canvas);
+    overflow: hidden;
+    padding-block: var(--space-4xl) var(--space-xl);
+    background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
+    color: #10223d;
   }
 
-  .frame-name {
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    color: var(--select);
-    margin-bottom: 6px;
+  :root[data-theme='dark'] .site-footer { color: #f4f1ea; }
+
+  .sky { position: absolute; inset: 0; pointer-events: none; }
+
+  .cloud {
+    position: absolute;
+    width: var(--w, 260px);
+    height: calc(var(--w, 260px) * 0.32);
+    border-radius: 999px;
+    background: var(--cloud);
+    opacity: 0.92;
+    filter: blur(0.5px);
   }
 
-  .frame-name span { color: var(--color-muted); margin-left: 8px; }
-
-  .board {
-    position: relative;
-    padding: clamp(var(--space-lg), 5vw, var(--space-3xl));
-    background: var(--paper-2);
-    outline: 2px solid var(--select);
-    border-radius: 4px;
+  .cloud::before,
+  .cloud::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
   }
+
+  .cloud::before { width: 46%; aspect-ratio: 1; left: 14%; bottom: 30%; }
+  .cloud::after { width: 34%; aspect-ratio: 1; left: 48%; bottom: 40%; }
+
+  .c1 { --w: 260px; left: -120px; top: 6%; opacity: 0.7; }
+  .c2 { --w: 220px; right: 6%; top: 10%; }
+  .c3 { --w: 380px; right: -80px; bottom: 16%; opacity: 0.8; }
+  .c4 { --w: 180px; left: 30%; bottom: 8%; opacity: 0.7; }
+
+  :global(html.motion-ok) .cloud { animation: drift 40s linear infinite alternate; }
+  :global(html.motion-ok) .c2 { animation-duration: 55s; }
+  :global(html.motion-ok) .c3 { animation-duration: 70s; animation-direction: alternate-reverse; }
+
+  @keyframes drift { to { transform: translateX(80px); } }
+
+  .inner { position: relative; }
 
   .footer-head {
-    font-size: clamp(2.5rem, 1.4rem + 4.6vw, 6rem);
-    max-width: 14ch;
+    color: inherit;
+    font-size: clamp(2.75rem, 1.4rem + 5.4vw, 6.5rem);
+    font-weight: 800;
+    max-width: 12ch;
     letter-spacing: -0.04em;
+    line-height: 0.98;
   }
 
-  .pins {
+  mark {
+    background: linear-gradient(transparent 55%, var(--marker) 55% 92%, transparent 92%);
+    color: inherit;
+    padding-inline: 0.05em;
+  }
+
+  .doors {
     list-style: none;
     padding: 0;
     margin: var(--space-2xl) 0 0;
-    position: relative;
-    min-height: 220px;
-  }
-
-  .pin {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    max-width: 40%;
-  }
-
-  .avatar {
-    flex: none;
     display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50% 50% 50% 4px;
-    background: var(--select);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 700;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-md);
+    max-width: 900px;
   }
 
-  .bubble {
-    padding: 10px 14px;
-    border-radius: 4px 14px 14px 14px;
+  .doors li {
+    display: grid;
+    gap: 6px;
+    padding: var(--space-md) var(--space-lg);
+    border-radius: 18px;
     background: var(--paper-2);
-    box-shadow: 0 0 0 1px var(--color-rule-strong), 0 14px 30px -16px rgb(0 0 0 / 0.35);
-    min-width: 0;
+    color: var(--color-ink);
+    box-shadow: 0 20px 40px -24px rgb(0 0 0 / 0.4);
+    font-weight: 600;
   }
 
-  .who { font-size: var(--text-small); font-weight: 600; }
-  .who span { color: var(--color-muted); font-weight: 400; margin-left: 4px; }
-  .bubble p + p { margin-top: 4px; font-weight: 600; overflow-wrap: anywhere; }
-  .bubble a { color: var(--select); }
+  .doors a { color: inherit; }
+  .doors a:focus-visible, .back-top:focus-visible { outline: 3px solid var(--marker); outline-offset: 3px; }
+  .k { font-size: var(--text-small); font-weight: 500; color: var(--color-muted); }
 
   .footer-base {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-top: var(--space-xl);
+    gap: var(--space-md);
+    margin-top: var(--space-3xl);
     font-size: var(--text-meta);
-    color: var(--color-muted);
   }
 
-  .back-top { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
+  .back-top { color: inherit; }
 
-  @media (max-width: 48rem) {
-    .pins { min-height: 0; display: grid; gap: var(--space-md); }
-    .pin { position: static; max-width: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud { animation: none !important; }
   }
 </style>

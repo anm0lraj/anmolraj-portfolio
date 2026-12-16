@@ -1,19 +1,19 @@
-/* Hallmark · v2 · theme: custom (world: canvas) · idea: "the site is one infinite design canvas; scrolling pans and zooms between frames while two cursors, Anmol and Claude, work on it" · vibe: "design tool, precise, playful, spatial" · faces: Space Grotesk (frames), Inter (tool chrome), JetBrains Mono (dimensions, the material) · posture: Expressive · axes: light-canvas/dark-chrome/blue-selection */
-/* Hallmark · critique: the tool chrome is the frame of the whole site; selection boxes, handles, dimensions and comments carry the content */
+/* Hallmark · v2 · theme: custom (world: story) · idea: "a warm scroll story: sky, a highlighted story, a map of the products, a shelf of work, a box of tools unwrapped, a wave of years, a corkboard, a wall of notes" · vibe: "warm, sunlit, handmade, friendly" · faces: Bricolage Grotesque (display), Inter (body) · posture: Expressive · axes: cream-paper/marker-yellow/sky-blue */
+/* Hallmark · critique: every screen holds one object (a sky, a highlighted page, a map, a shelf, a box, a wave, a board, a wall); the content lives inside those objects */
 /* Hallmark · waive 54 · the hero role line `PRODUCT DESIGNER · ENTERPRISE UX · SYSTEMS` is specified verbatim in Anmol's brief §6 · the user's own words outrank the floor */
 
 :root {
   /* Colour (values from PORTFOLIO_BRIEF.md §5) */
-  --color-paper: #f6f6f8;
-  --paper-2: #ffffff;
-  --color-ink: #171717;
-  --color-muted: #666666;
+  --color-paper: #fbf7ef;
+  --paper-2: #fffdf8;
+  --color-ink: #1d1b17;
+  --color-muted: #67625a;
   --color-accent: #315efb;
   --color-accent-hover: #1f47d6;
   --color-accent-ink: #fdfdfb;
-  --color-surface: #f1f2ef;
-  --color-rule: #e5e5e2;
-  --color-rule-strong: #cfcfca;
+  --color-surface: #f3ede1;
+  --color-rule: #e8e0d0;
+  --color-rule-strong: #d3c8b3;
   --color-dark: #17191f;
   --color-dark-ink: #f4f4f1;
   --color-dark-muted: #a9abb3;
@@ -25,7 +25,28 @@
 
   /* Type */
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --marker: #ffe066;
+  --marker-ink: #1d1b17;
+  --sky-top: #6fb2f2;
+  --sky-mid: #a9d4fb;
+  --sky-low: #fdeccd;
+  --hill-1: #9cc98a;
+  --hill-2: #6fa96a;
+  --hill-3: #4d8a55;
+  --cloud: #ffffff;
+  --cork: #c99a62;
+  --cork-dot: #b5844e;
+  --wood: #d8b07a;
+  --wood-dark: #b98a52;
+  --note-y: #fff1a8;
+  --note-p: #ffd3df;
+  --note-b: #cfe6ff;
+  --note-g: #d4f2d4;
+  --note-v: #e6dcff;
+  --box: #1f2d5c;
+  --box-ribbon: #e9b949;
+  --pin-red: #e0493c;
   --chrome: #1f2024;
   --chrome-2: #2a2b31;
   --chrome-ink: #e9e9ee;
@@ -121,6 +142,19 @@
   --color-placeholder: #8d8f96;
   --color-placeholder-bg: #17181d;
   --paper-2: #1a1c22;
+  --sky-top: #0f1a3a;
+  --sky-mid: #27386b;
+  --sky-low: #5b4a6e;
+  --hill-1: #2d4a3c;
+  --hill-2: #233b30;
+  --hill-3: #182b23;
+  --cloud: #c9d2ec;
+  --cork: #7a5a38;
+  --cork-dot: #6a4c2e;
+  --wood: #8a6a45;
+  --wood-dark: #6c5135;
+  --marker: #b8962a;
+  --marker-ink: #fffbe8;
   --canvas: #15161a;
   --canvas-dot: #2c2d35;
   color-scheme: dark;

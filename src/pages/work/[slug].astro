@@ -26,8 +26,6 @@ interface Props {
 
 const { project, prev, next } = Astro.props;
 
-const frameName = `${project.title.split(':')[0]} / case study`;
-
 const sections = [
   { id: 'context', label: 'Context' },
   { id: 'problem', label: 'Problem space' },
@@ -44,10 +42,9 @@ const sections = [
   <div class="read-progress" aria-hidden="true"><span data-read-progress></span></div>
 
   <div class="arrival">
+  <div class="sky" aria-hidden="true"><span class="cloud c1"></span><span class="cloud c2"></span></div>
   <div class="container arrival-inner">
-  <p class="frame-label" aria-hidden="true">{frameName}<span>1440 × auto</span></p>
   <header class="cs-hero">
-    <span class="h h1" aria-hidden="true"></span><span class="h h2" aria-hidden="true"></span><span class="h h3" aria-hidden="true"></span><span class="h h4" aria-hidden="true"></span>
     <p class="cs-crumb" data-hero-line><a href="/#work">Selected work</a> <span aria-hidden="true">/</span> {project.number}</p>
     <h1 class="cs-title" data-hero-line>{project.title}</h1>
     <p class="cs-summary" data-hero-line>{project.summary}</p>
@@ -65,7 +62,6 @@ const sections = [
         </div>
       ))}
     </dl>
-    <span class="cursor" aria-hidden="true"><i></i><b>Anmol</b></span>
   </header>
   </div>
   </div>
@@ -220,76 +216,33 @@ const sections = [
     transform-origin: left;
   }
 
-  /* Hero: the case study opens as a selected frame on the canvas */
+  /* Hero: the case study opens under its own patch of sky */
   .arrival {
-    padding-block: var(--space-xl) var(--space-lg);
-    background:
-      radial-gradient(var(--canvas-dot) 1px, transparent 1.4px) 0 0 / 22px 22px,
-      var(--canvas);
+    position: relative;
+    overflow: hidden;
+    padding-block: calc(var(--space-2xl) + 20px) var(--space-xl);
+    background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 60%, var(--color-paper));
   }
 
-  .frame-label {
-    display: flex;
-    gap: 12px;
-    padding-bottom: 8px;
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    color: var(--select);
-  }
+  .sky { position: absolute; inset: 0; pointer-events: none; }
+  .cloud { position: absolute; width: var(--w); height: calc(var(--w) * 0.3); border-radius: 999px; background: var(--cloud); opacity: 0.9; }
+  .cloud::before, .cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+  .cloud::before { width: 46%; aspect-ratio: 1; left: 14%; bottom: 30%; }
+  .cloud::after { width: 34%; aspect-ratio: 1; left: 50%; bottom: 42%; }
+  .c1 { --w: 320px; right: 6%; top: 14%; }
+  .c2 { --w: 200px; left: -40px; top: 46%; opacity: 0.7; }
 
-  .frame-label span { color: var(--color-muted); }
+  .arrival-inner { position: relative; }
 
   .cs-hero {
     position: relative;
     padding: clamp(var(--space-lg), 5vw, var(--space-2xl));
+    border-radius: 28px;
     background: var(--paper-2);
-    box-shadow: 0 0 0 2px var(--select), 0 40px 80px -40px rgb(0 0 0 / 0.35);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.35);
   }
 
-  .h {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    background: var(--paper-2);
-    border: 2px solid var(--select);
-  }
-
-  .h1 { left: -7px; top: -7px; }
-  .h2 { right: -7px; top: -7px; }
-  .h3 { left: -7px; bottom: -7px; }
-  .h4 { right: -7px; bottom: -7px; }
-
-  .cursor {
-    position: absolute;
-    right: 12%;
-    top: 22%;
-    display: inline-flex;
-    align-items: flex-start;
-    pointer-events: none;
-    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.2));
-  }
-
-  .cursor i {
-    width: 0;
-    height: 0;
-    border-left: 9px solid var(--select);
-    border-right: 9px solid transparent;
-    border-bottom: 20px solid transparent;
-  }
-
-  .cursor b {
-    margin: 16px 0 0 -4px;
-    padding: 4px 9px;
-    border-radius: 6px 6px 6px 2px;
-    background: var(--select);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  @media (max-width: 56rem) {
-    .cursor { display: none; }
-  }
+  .cs-title mark, .cs-title { letter-spacing: -0.04em; }
 
   .cs-crumb {
     font-size: var(--text-meta);

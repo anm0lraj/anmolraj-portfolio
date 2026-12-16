@@ -1,858 +1,585 @@
 ---
 /**
- * Home, as one design canvas. The page is a tool window: a toolbar, a layers
- * panel, a properties panel and a canvas of frames. Scrolling pans and zooms
- * the canvas from frame to frame, and twice pulls back into a tilted 3D view
- * of the whole board. Two cursors, Anmol and Claude, work across it.
- * Without motion the frames simply stack in reading order.
+ * Home, as one warm scroll story. Each screen holds one object: a sky, a
+ * highlighted page, a map of the products, a shelf of work, a box of tools
+ * that unwraps, a wave of years, a corkboard and a wall of notes. Scroll
+ * drives each scene through a --p value from 0 to 1. Without motion (or
+ * without scripts) every scene shows its finished state.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Fill from '../components/Fill.astro';
 import { projects } from '../content/projects';
-import { about, capabilities, experience, hero, profile } from '../content/site';
+import { about, capabilities, experience, profile } from '../content/site';
 
-// Frame grid positions (column, row, nudge) and the fill each one shows in the properties panel
-const frames = [
-  { id: 'hero', name: 'Hero', col: 0, row: 0, nudge: 0, fill: 'paper' },
-  { id: 'me', name: 'About me', col: 1, row: 0, nudge: -0.18, fill: 'paper' },
-  { id: 'system', name: 'Atoms to a page', col: 2, row: 0, nudge: 0.12, fill: 'paper' },
-  ...projects.map((p, i) => ({ id: `p-${p.slug}`, name: `${p.title.split(':')[0]} / case study`, col: i, row: 1, nudge: [0.06, -0.08, 0.16][i], fill: 'paper' })),
-  { id: 'history', name: 'Version history', col: 0.45, row: 2, nudge: 0, fill: 'paper' },
-  { id: 'assets', name: 'Assets', col: 1.6, row: 2, nudge: 0.1, fill: 'paper' },
+const story = [
+  ['I studied '], ['computer science engineering', 'mark'], [', so I think about how things get built. Since March 2024 at Ramco Systems I have been designing for '],
+  ['the people who use them', 'mark'], [': making '], ['complex workflows clearer', 'mark'], [', building reusable patterns, and pairing UX with practical implementation.'],
 ];
-// Camera steps: a frame id, or an overview
-const steps = ['hero', 'overview-tilt', 'me', 'system', ...projects.map((p) => `p-${p.slug}`), 'history', 'assets', 'overview'];
+let wi = 0;
+const storyWords = story.flatMap(([text, kind]) => text.split(/(?<=\s)/).filter(Boolean).map((w) => ({ w, mark: kind === 'mark', i: wi++ })));
 
-const notes = [
-  { c: '#ffe58a', r: -3, t: `${profile.education.degree}, ${profile.education.school}` },
-  { c: '#ffc6d9', r: 2, t: 'Product/UX designer at Ramco Systems since March 2024' },
-  { c: '#bfe3ff', r: -1.5, t: 'Bangalore, working hybrid' },
-  { c: '#c9f0cf', r: 3, t: `Design tools over time: ${about.toolShift.map((t) => t.tool).join(', then ')}` },
+const [srp, rxd, erp] = projects;
+const stops = [
+  { id: 'rxd', name: 'RXD Design System', kind: 'The shared system', body: rxd.cardDescription, href: `/work/${rxd.slug}`, x: 50, y: 50, c: 'var(--teal-600)' },
+  { id: 'srp', name: 'SRP', kind: 'Case study 01', body: srp.cardDescription, href: `/work/${srp.slug}`, x: 24, y: 28, c: 'var(--blue-500)' },
+  { id: 'hrp', name: 'HRP', kind: 'Enterprise product', body: 'One of the enterprise products I design for.', x: 74, y: 22, c: 'var(--violet-500)' },
+  { id: 'erp', name: 'ERP', kind: 'Case study 03, an exploration', body: erp.cardDescription, href: `/work/${erp.slug}`, x: 80, y: 66, c: 'var(--amber-400)' },
+  { id: 'log', name: 'Logistics', kind: 'Enterprise product', body: 'One of the enterprise products I design for.', x: 46, y: 82, c: 'var(--green-500)' },
+  { id: 'avi', name: 'Aviation', kind: 'Designed with Claude', body: 'Aviation application designs, made with Claude using Ramco’s components, patterns and layouts.', x: 18, y: 70, c: 'var(--red-500)' },
 ];
 
-const versions = [
-  { v: 'v0.1', when: 'Mar 2024', what: 'Joined Ramco Systems as a UX design intern' },
-  { v: 'v1.0', when: 'Jul 2024', what: 'Full time as a Product/UX designer' },
-  { v: 'v1.4', when: 'Ongoing', what: experience.points[0] },
-  { v: 'v2.0', when: 'Ongoing', what: experience.points[1] },
-  { v: 'v3.0', when: 'Now', what: 'Designing with Claude, including aviation applications' },
+const shelf = [
+  { p: srp, bg: 'var(--blue-500)', ink: '#fff' },
+  { p: rxd, bg: 'var(--teal-600)', ink: '#fff' },
+  { p: erp, bg: 'var(--amber-400)', ink: 'var(--amber-900)' },
 ];
-const libColours = ['var(--blue-500)', 'var(--teal-600)', 'var(--violet-500)', 'var(--claude)'];
+
+const chipColours = ['var(--blue-100)', 'var(--teal-100)', 'var(--amber-100)', 'var(--violet-100)'];
+let ci = 0;
+const chips = capabilities.flatMap((g, gi) => g.items.map((it) => ({ it, gi, i: ci++ })));
+
+const wave = [
+  { when: 'Mar 2024', title: 'Joined Ramco', body: 'UX design intern at Ramco Systems.' },
+  { when: 'Jul 2024', title: 'Full time', body: 'Product/UX designer, full time.' },
+  { when: 'Along the way', title: 'Many products', body: 'SRP, HRP, ERP, Logistics and Aviation.' },
+  { when: 'Along the way', title: 'RXD portal', body: 'Components, tokens and docs in one place, built with Claude.' },
+  { when: 'Now', title: 'Designing with Claude', body: 'Including aviation application designs.' },
+];
+
+const dock = [
+  ['hello', 'Hello'], ['story', 'Story'], ['map', 'Map'], ['work', 'Work'], ['tools', 'Tools'], ['years', 'Years'], ['board', 'Board'], ['notes', 'Notes'],
+];
 ---
 
 <BaseLayout
   title={profile.name}
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
-  <div class="tool" data-tool data-steps={JSON.stringify(steps)}>
-    <nav class="layers" aria-label="Frames on this canvas">
-      <p class="panel-title">Layers</p>
-      <ol role="list">
-        {frames.map((f) => (
-          <li><a href={`#${f.id}`} data-layer={f.id}><span class="layer-icon" aria-hidden="true">#</span>{f.name}</a></li>
-        ))}
-      </ol>
-      <p class="panel-title panel-gap">Cursors</p>
-      <ul role="list" class="people">
-        <li><span class="dot" style="--c: var(--select)"></span>Anmol</li>
-        <li><span class="dot" style="--c: var(--claude)"></span>Claude</li>
-      </ul>
-    </nav>
-
-    <aside class="props" aria-hidden="true">
-      <p class="panel-title">Frame</p>
-      <p class="prop-name" data-prop-name>Hero</p>
-      <dl class="prop-grid">
-        <div><dt>X</dt><dd data-prop-x>0</dd></div>
-        <div><dt>Y</dt><dd data-prop-y>0</dd></div>
-        <div><dt>W</dt><dd data-prop-w>1000</dd></div>
-        <div><dt>H</dt><dd data-prop-h>640</dd></div>
-      </dl>
-      <p class="panel-title panel-gap">Fill</p>
-      <p class="prop-fill"><span class="swatch"></span>color/paper</p>
-      <p class="panel-title panel-gap">Auto layout</p>
-      <p class="prop-fill">Vertical, gap 24</p>
-    </aside>
-
-    <div class="viewport" data-viewport>
-      <div class="plane" data-plane>
-        {frames.map((f) => (
-          <section class="frame" id={f.id} data-frame={f.id} data-col={f.col} data-row={f.row} data-nudge={f.nudge} aria-labelledby={`${f.id}-h`}>
-            <p class="frame-label" aria-hidden="true">{f.name}</p>
-            <div class="frame-body">
-              {f.id === 'hero' && (
-                <div class="f-hero">
-                  <p class="mono" data-hero-line>product designer / enterprise ux / systems</p>
-                  <div class="selected">
-                    <h1 id="hero-h" class="hero-name" data-name>
-                      {profile.name.split('').map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>)}
-                      <span class="visually-hidden">, {hero.headline}</span>
-                    </h1>
-                    <span class="h h1" aria-hidden="true"></span><span class="h h2" aria-hidden="true"></span><span class="h h3" aria-hidden="true"></span><span class="h h4" aria-hidden="true"></span>
-                    <span class="dims" aria-hidden="true">Heading, Space Grotesk 700</span>
-                  </div>
-                  <p class="hero-line" aria-hidden="true" data-hero-line>
-                    Designing <span class="swap" data-swap>{hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}</span><br />into clear, scalable experiences.
-                  </p>
-                  <div class="actions" data-hero-line>
-                    <a class="btn btn--primary" href="#p-srp-modernization">See the work</a>
-                    <a class="btn" href="/about">About me</a>
-                  </div>
-                  <span class="cursor cursor--a" aria-hidden="true" style="--x: 64%; --y: 20%"><i></i><b>Anmol</b></span>
-                  <span class="cursor cursor--c" aria-hidden="true" style="--x: 46%; --y: 66%"><i></i><b>Claude</b></span>
-                </div>
-              )}
-
-              {f.id === 'me' && (
-                <div class="f-me">
-                  <h2 id="me-h">Engineer by degree. Designer by practice.</h2>
-                  <ul class="notes" role="list">
-                    {notes.map((n) => <li style={`--c:${n.c}; --r:${n.r}deg`}>{n.t}</li>)}
-                  </ul>
-                  <span class="cursor cursor--c" aria-hidden="true" style="--x: 78%; --y: 30%"><i></i><b>Claude</b></span>
-                </div>
-              )}
-
-              {f.id === 'system' && (
-                <div class="f-sys">
-                  <h2 id="system-h">Atoms, then molecules, then a page.</h2>
-                  <div class="sys-cols">
-                    <div class="sys-col">
-                      <p class="mono">atoms</p>
-                      <span class="a-btn">Button</span>
-                      <span class="a-input">Search</span>
-                      <span class="a-check"><i></i>Checkbox</span>
-                      <span class="a-tag">Tag</span>
-                    </div>
-                    <div class="sys-col">
-                      <p class="mono">molecules</p>
-                      <span class="m-search"><span class="a-input">Search records</span><span class="a-btn">Go</span></span>
-                      <span class="m-row"><span class="a-check"><i></i></span><span class="bar w60"></span><span class="a-tag">Active</span></span>
-                    </div>
-                    <div class="sys-col sys-page">
-                      <p class="mono">page</p>
-                      <div class="page">
-                        <span class="m-search"><span class="a-input">Search records</span><span class="a-btn">Go</span></span>
-                        {[0, 1, 2, 3].map((k) => <span class="m-row" style={`--k:${k}`}><span class="a-check"><i></i></span><span class="bar w60"></span><span class="a-tag">{k % 2 ? 'Draft' : 'Active'}</span></span>)}
-                      </div>
-                    </div>
-                  </div>
-                  <p class="sys-note">How I think about RXD: reusable parts that let a whole product feel like one.</p>
-                  <span class="cursor cursor--a" aria-hidden="true" style="--x: 70%; --y: 78%"><i></i><b>Anmol</b></span>
-                </div>
-              )}
-
-              {projects.map((p, i) => f.id === `p-${p.slug}` && (
-                <div class="f-proj">
-                  <div class="proj-text">
-                    <p class="mono">case study {p.number}{p.status ? `, ${p.status.label.toLowerCase()}` : ''}</p>
-                    <h2 id={`${f.id}-h`}>{p.title}</h2>
-                    <p class="proj-desc">{p.cardDescription}</p>
-                    <p class="proj-tags">{p.tags.join(', ')}</p>
-                    <a class="btn btn--primary" href={`/work/${p.slug}`}>Open case study<span class="visually-hidden">: {p.title}</span></a>
-                  </div>
-                  <div class:list={['wire', `wire--${i}`]} aria-hidden="true">
-                    {i === 0 && (
-                      <>
-                        <span class="w-nav"></span>
-                        <span class="w-side">{[0, 1, 2, 3, 4].map(() => <i></i>)}</span>
-                        <span class="w-table">{[0, 1, 2, 3, 4, 5].map((k) => <i style={`--k:${k}`}><b></b><b></b><b></b></i>)}</span>
-                      </>
-                    )}
-                    {i === 1 && (
-                      <>
-                        <span class="w-nav"></span>
-                        <span class="w-grid">{[0, 1, 2, 3, 4, 5].map((k) => <i style={`--k:${k}`}><b></b><b></b></i>)}</span>
-                      </>
-                    )}
-                    {i === 2 && (
-                      <>
-                        <span class="w-nav"></span>
-                        <span class="w-form">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`}></i>)}</span>
-                        <span class="w-chat">{[0, 1, 2, 3].map((k) => <i style={`--k:${k}`}></i>)}</span>
-                      </>
-                    )}
-                  </div>
-                  <span class:list={['cursor', i % 2 ? 'cursor--c' : 'cursor--a']} aria-hidden="true" style="--x: 72%; --y: 58%"><i></i><b>{i % 2 ? 'Claude' : 'Anmol'}</b></span>
-                </div>
-              ))}
-
-              {f.id === 'history' && (
-                <div class="f-hist">
-                  <h2 id="history-h">Version history</h2>
-                  <p class="mono">{experience.company}, {experience.duration}</p>
-                  <ol class="versions" role="list">
-                    {versions.map((v, k) => (
-                      <li style={`--k:${k}`} class:list={{ current: k === versions.length - 1 }}>
-                        <span class="v">{v.v}</span>
-                        <span class="when">{v.when}</span>
-                        <span class="what">{v.what}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-
-              {f.id === 'assets' && (
-                <div class="f-assets">
-                  <h2 id="assets-h">Assets I bring to a team</h2>
-                  <div class="libs">
-                    {capabilities.map((c, k) => (
-                      <div class="lib">
-                        <p class="lib-name"><span class="lib-icon" style={`--c:${libColours[k]}`}></span>{c.group}</p>
-                        <ul role="list">{c.items.map((it) => <li><span class="comp-icon" aria-hidden="true"></span>{it}</li>)}</ul>
-                      </div>
-                    ))}
-                  </div>
-                  <p class="assets-note">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
-                </div>
-              )}
-            </div>
-          </section>
-        ))}
+  <!-- 0 · Sky -->
+  <section class="scene hero" id="hello" data-scene data-len="1.6" aria-labelledby="hero-h">
+    <div class="stage">
+      <div class="sky" aria-hidden="true">
+        <span class="sun"></span>
+        <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+        <span class="kite"><i></i></span>
+        <svg class="hills" viewBox="0 0 1440 420" preserveAspectRatio="none">
+          <path class="h1" d="M0 230 C 220 120, 420 210, 640 160 S 1080 90, 1440 190 L1440 420 L0 420 Z" />
+          <path class="h2" d="M0 300 C 260 220, 520 320, 780 250 S 1220 210, 1440 280 L1440 420 L0 420 Z" />
+          <path class="h3" d="M0 360 C 300 310, 620 390, 900 340 S 1300 320, 1440 350 L1440 420 L0 420 Z" />
+        </svg>
+        <span class="office"><i></i><i></i><i></i><i></i><i></i><i></i></span>
       </div>
-      <p class="canvas-hint" aria-hidden="true" data-hint>Scroll to move around the canvas</p>
+      <div class="container hero-copy">
+        <h1 id="hero-h">Designing complex products into <mark>clear</mark>, scalable experiences.</h1>
+        <p class="hero-sub">{profile.role} at {profile.company}, {profile.location.replace(' (hybrid)', '')}.</p>
+        <div class="actions">
+          <a class="btn btn--dark" href="#work">See the work</a>
+          <a class="btn" href="/about">About me</a>
+        </div>
+      </div>
     </div>
-  </div>
-  <div class="spacer" data-spacer aria-hidden="true"></div>
+  </section>
+
+  <!-- 1 · Story -->
+  <section class="scene story" id="story" data-scene data-len="2.6" aria-labelledby="story-h">
+    <div class="stage container">
+      <h2 id="story-h" class="visually-hidden">My story</h2>
+      <p class="story-text" data-story>
+        {storyWords.map((w) => <span class:list={['w', { m: w.mark }]} style={`--i:${w.i}`}>{w.w}</span>)}
+      </p>
+      <ul class="stickies" role="list">
+        <li style="--c: var(--note-y); --r: 4deg">Engineer by degree: {profile.education.degree}, {profile.education.school}</li>
+        <li style="--c: var(--note-p); --r: -3deg">{experience.duration} at {profile.company}</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 · Map -->
+  <section class="scene map" id="map" data-scene data-len="4" aria-labelledby="map-h">
+    <div class="stage">
+      <div class="map-world" aria-hidden="true">
+        <div class="map-plane" data-map>
+          <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M0 50 H100 M50 0 V100 M0 22 C30 30 60 10 100 26 M10 100 C20 70 40 72 60 100 M70 0 C66 30 88 50 100 58" />
+          </svg>
+          <span class="lake l1"></span><span class="lake l2"></span><span class="park p1"></span><span class="park p2"></span>
+          <svg class="route" viewBox="0 0 1400 1000" preserveAspectRatio="none">
+            <path data-route pathLength="1" d={`M${stops.map((s) => `${s.x * 14} ${s.y * 10}`).join(' L')}`} />
+          </svg>
+          {stops.map((s, k) => (
+            <span class="pin" data-pin={k} style={`--x:${s.x}%; --y:${s.y}%; --c:${s.c}`}><i></i><b>{s.name}</b></span>
+          ))}
+        </div>
+      </div>
+      <div class="container map-copy">
+        <h2 id="map-h">One company, <mark>many products</mark>.</h2>
+        <ol class="stop-cards" role="list">
+          {stops.map((s, k) => (
+            <li class="stop-card" data-card={k} style={`--c:${s.c}`}>
+              <p class="kind"><span class="dot"></span>{s.kind}</p>
+              <h3>{s.name}</h3>
+              <p>{s.body}</p>
+              {s.href && <a href={s.href}>Open the case study<span class="visually-hidden">: {s.name}</span></a>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Shelf -->
+  <section class="scene shelf" id="work" data-scene data-len="2.4" aria-labelledby="work-h">
+    <div class="stage container">
+      <h2 id="work-h">Things I’ve <mark>shaped</mark>.</h2>
+      <div class="stand">
+        <ul class="cards" role="list">
+          {shelf.map((s, k) => (
+            <li class="card" style={`--k:${k}; --bg:${s.bg}; --ink:${s.ink}`}>
+              <a href={`/work/${s.p.slug}`}>
+                <span class="card-no">{s.p.number}{s.p.status ? `, ${s.p.status.label.toLowerCase()}` : ''}</span>
+                <span class="card-title">{s.p.title}</span>
+                <span class="card-tags">{s.p.tags.join(', ')}</span>
+                <span class="card-open">Open case study</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span class="base" aria-hidden="true"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Box -->
+  <section class="scene box" id="tools" data-scene data-len="2.6" aria-labelledby="tools-h">
+    <div class="stage container">
+      <h2 id="tools-h">Everything I use, <mark>unwrapped</mark>.</h2>
+      <p class="box-sub">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+      <ul class="chips" role="list" data-chips>
+        {chips.map((c) => <li style={`--i:${c.i}; --bg:${chipColours[c.gi]}`}>{c.it}</li>)}
+      </ul>
+      <ul class="legend" role="list">
+        {capabilities.map((g, gi) => <li><span style={`--bg:${chipColours[gi]}`}></span>{g.group}</li>)}
+      </ul>
+      <div class="gift" aria-hidden="true" data-gift>
+        <span class="lid"><i></i></span>
+        <span class="body"><i></i></span>
+        <span class="glow"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Wave -->
+  <section class="scene years" id="years" data-scene data-len="2.4" aria-labelledby="years-h">
+    <div class="stage container">
+      <h2 id="years-h">{experience.duration}, <mark>one wave</mark> at a time.</h2>
+      <div class="wave">
+        <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+          <path class="track" d="M0 120 C 50 20, 150 20, 200 120 S 350 220, 400 120 S 550 20, 600 120 S 750 220, 800 120 S 950 20, 1000 120" pathLength="1" />
+          <path class="ink" d="M0 120 C 50 20, 150 20, 200 120 S 350 220, 400 120 S 550 20, 600 120 S 750 220, 800 120 S 950 20, 1000 120" pathLength="1" />
+        </svg>
+        <ol class="stops" role="list">
+          {wave.map((w, k) => (
+            <li style={`--k:${k}; --x:${10 + k * 20}%`} class:list={{ up: k % 2 === 0 }}>
+              <span class="node" aria-hidden="true"></span>
+              <span class="when">{w.when}</span>
+              <span class="what">{w.title}</span>
+              <span class="body">{w.body}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Corkboard -->
+  <section class="scene board" id="board" data-scene data-len="1.8" aria-labelledby="board-h">
+    <div class="stage container">
+      <h2 id="board-h">Off the <mark>work board</mark>.</h2>
+      <div class="cork">
+        <figure class="polaroid" style="--k:0; --r:-4deg">
+          <div class="photo"><Fill text="[ADD PORTRAIT PHOTO]" /></div>
+          <figcaption>Me, hello</figcaption>
+        </figure>
+        <div class="note" style="--k:1; --r:3deg; --c: var(--note-y)">
+          <p class="nk">Studied</p>
+          <p>{profile.education.degree}, {profile.education.school}</p>
+        </div>
+        <div class="note" style="--k:2; --r:-2deg; --c: var(--note-b)">
+          <p class="nk">Based in</p>
+          <p>{profile.location}</p>
+        </div>
+        <div class="note tools" style="--k:3; --r:2deg; --c: var(--note-g)">
+          <p class="nk">How I design changed</p>
+          <p>{about.toolShift.map((t) => t.tool).join(', then ')}</p>
+        </div>
+        <figure class="polaroid" style="--k:4; --r:5deg">
+          <div class="photo"><Fill text="[ADD PHOTO]" /></div>
+          <figcaption>Something I love</figcaption>
+        </figure>
+        <div class="note" style="--k:5; --r:-3deg; --c: var(--note-p)">
+          <p class="nk">Also</p>
+          <p>{experience.points[3]}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Notes -->
+  <section class="scene notes" id="notes" aria-labelledby="notes-h">
+    <div class="stage container">
+      <h2 id="notes-h">Before you go, <mark>leave a note</mark>.</h2>
+      <p class="notes-sub">A hello, feedback on this site, or a problem you’re working on.</p>
+      <ul class="wall" role="list" data-wall>
+        <li class="sticky" style="--c: var(--note-y); --r:-2deg">
+          <p>Thanks for scrolling this far. Write a note and pin it to the wall.</p>
+          <p class="by">Anmol</p>
+        </li>
+      </ul>
+      <form class="composer" data-composer>
+        <label for="note-text">Your note</label>
+        <textarea id="note-text" name="note" rows="3" maxlength="240" required placeholder="Write something kind, or something honest."></textarea>
+        <div class="composer-row">
+          <input id="note-name" name="name" maxlength="40" placeholder="Your name (optional)" aria-label="Your name (optional)" />
+          <button class="btn btn--dark" type="submit">Pin it</button>
+        </div>
+        <p class="fine">Notes stay in your browser for now. Nobody else sees them yet.</p>
+      </form>
+    </div>
+  </section>
+
+  <nav class="dock" aria-label="Scenes on this page">
+    <ol role="list">
+      {dock.map(([id, label]) => <li><a href={`#${id}`} data-dock={id}>{label}</a></li>)}
+    </ol>
+  </nav>
 </BaseLayout>
 
 <script>
   const root = document.documentElement;
-  const tool = document.querySelector<HTMLElement>('[data-tool]')!;
-  const plane = document.querySelector<HTMLElement>('[data-plane]')!;
-  const vp = document.querySelector<HTMLElement>('[data-viewport]')!;
-  const spacer = document.querySelector<HTMLElement>('[data-spacer]')!;
-  const frames = [...document.querySelectorAll<HTMLElement>('[data-frame]')];
-  const steps: string[] = JSON.parse(tool.dataset.steps ?? '[]');
-  const zoomEl = document.querySelector<HTMLElement>('[data-zoom]');
-  const layers = [...document.querySelectorAll<HTMLAnchorElement>('[data-layer]')];
-  const prop = (k: string) => document.querySelector<HTMLElement>(`[data-prop-${k}]`);
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')];
+  const words = [...document.querySelectorAll<HTMLElement>('[data-story] .w')];
+  const map = document.querySelector<HTMLElement>('[data-map]');
+  const pins = [...document.querySelectorAll<HTMLElement>('[data-pin]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+  const route = document.querySelector<SVGPathElement>('[data-route]');
+  const dockLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-dock]')];
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-  const motion = root.classList.contains('motion-ok');
-  if (motion) {
-    tool.classList.add('is-canvas');
-    root.classList.add('canvas-mode');
+  // Notes: kept on this device only
+  const wall = document.querySelector<HTMLElement>('[data-wall]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-composer]')!;
+  const colours = ['--note-p', '--note-b', '--note-g', '--note-v', '--note-y'];
+  type Note = { t: string; n: string };
+  const load = (): Note[] => { try { return JSON.parse(localStorage.getItem('notes') ?? '[]'); } catch { return []; } };
+  const add = (note: Note, k: number, fresh = false) => {
+    const li = document.createElement('li');
+    li.className = 'sticky' + (fresh ? ' fresh' : '');
+    li.style.setProperty('--c', `var(${colours[k % colours.length]})`);
+    li.style.setProperty('--r', `${((k * 37) % 7) - 3}deg`);
+    const p = document.createElement('p'); p.textContent = note.t;
+    const by = document.createElement('p'); by.className = 'by'; by.textContent = note.n || 'A visitor';
+    li.append(p, by);
+    wall.append(li);
+  };
+  load().forEach((n, k) => add(n, k));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const note = { t: String(fd.get('note') ?? '').trim(), n: String(fd.get('name') ?? '').trim() };
+    if (!note.t) return;
+    const all = [...load(), note].slice(-12);
+    try { localStorage.setItem('notes', JSON.stringify(all)); } catch {}
+    add(note, all.length - 1, true);
+    form.reset();
+  });
 
-    type Cam = { x: number; y: number; s: number; tilt: number };
-    let cams: Cam[] = [];
-    let FW = 0;
-    let FH = 0;
-    const layout = () => {
-      FW = frames[0].offsetWidth;
-      FH = frames[0].offsetHeight;
-      const gapX = FW * 0.45;
-      const gapY = FH * 0.55;
-      const pos = new Map<string, { x: number; y: number }>();
-      frames.forEach((f) => {
-        const x = Number(f.dataset.col) * (FW + gapX);
-        const y = Number(f.dataset.row) * (FH + gapY) + Number(f.dataset.nudge) * FH;
-        f.style.transform = `translate(${x}px, ${y}px)`;
-        pos.set(f.dataset.frame!, { x, y });
+  if (root.classList.contains('motion-ok')) {
+    root.classList.add('story-mode');
+    // Chips start inside the gift box: measure how far each one travels
+    const gift = document.querySelector<HTMLElement>('[data-gift]');
+    const chipEls = [...document.querySelectorAll<HTMLElement>('[data-chips] li')];
+    const measure = () => {
+      if (!gift) return;
+      const g = gift.getBoundingClientRect();
+      chipEls.forEach((c) => {
+        c.style.transform = 'none';
+        const r = c.getBoundingClientRect();
+        c.style.transform = '';
+        c.style.setProperty('--dx', `${g.left + g.width / 2 - (r.left + r.width / 2)}px`);
+        c.style.setProperty('--dy', `${g.top + g.height / 2 - (r.top + r.height / 2)}px`);
       });
-      const vw = vp.clientWidth;
-      const vh = vp.clientHeight;
-      const fit = Math.min(vw / (FW * 1.12), vh / (FH * 1.18));
-      const xs = [...pos.values()].map((p) => p.x);
-      const ys = [...pos.values()].map((p) => p.y);
-      const bw = Math.max(...xs) + FW - Math.min(...xs);
-      const bh = Math.max(...ys) + FH - Math.min(...ys);
-      const cx = Math.min(...xs) + bw / 2;
-      const cy = Math.min(...ys) + bh / 2;
-      const all = Math.min(vw / (bw * 1.08), vh / (bh * 1.08));
-      cams = steps.map((id) => {
-        if (id === 'overview-tilt') return { x: cx, y: cy, s: all * 1.35, tilt: 1 };
-        if (id === 'overview') return { x: cx, y: cy, s: all, tilt: 0 };
-        const p = pos.get(id)!;
-        return { x: p.x + FW / 2, y: p.y + FH / 2, s: fit, tilt: 0 };
+    };
+    requestAnimationFrame(measure);
+    addEventListener('resize', measure);
+    let activeStop = -1;
+    let lit = -1;
+    let mapCur = { x: 50, y: 50, s: 1 };
+    const tick = () => {
+      requestAnimationFrame(tick);
+      const vh = innerHeight;
+      let current = 'hello';
+      scenes.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const p = clamp(-r.top / Math.max(1, r.height - vh));
+        el.style.setProperty('--p', p.toFixed(4));
+        if (r.top <= vh * 0.5) current = el.id;
+        if (el.id === 'story') {
+          const n = Math.round(clamp(p * 1.25) * words.length);
+          if (n !== lit) { lit = n; words.forEach((w, i) => w.classList.toggle('on', i < n)); }
+        }
+        if (el.id === 'map' && map) {
+          const k = Math.min(pins.length - 1, Math.floor(p * pins.length * 1.02));
+          if (k !== activeStop) {
+            activeStop = k;
+            pins.forEach((x, i) => { x.classList.toggle('on', i === k); x.classList.toggle('seen', i <= k); });
+            cards.forEach((x, i) => x.classList.toggle('on', i === k));
+          }
+          const pin = pins[k];
+          const tx = parseFloat(pin.style.getPropertyValue('--x'));
+          const ty = parseFloat(pin.style.getPropertyValue('--y'));
+          const s = p < 0.04 ? 1 : 1.35;
+          mapCur = { x: mapCur.x + (tx - mapCur.x) * 0.08, y: mapCur.y + (ty - mapCur.y) * 0.08, s: mapCur.s + (s - mapCur.s) * 0.08 };
+          map.style.transform = `translate(-50%, -50%) translate(${(50 - mapCur.x) * 14 * mapCur.s + (innerWidth > 900 ? 160 : 0)}px, ${(50 - mapCur.y) * 10 * mapCur.s * 0.8}px) scale(${mapCur.s})`;
+          if (route) route.style.strokeDashoffset = String(1 - k / (pins.length - 1));
+        }
       });
-      spacer.style.height = `${(steps.length - 1) * window.innerHeight}px`;
+      const notes = document.getElementById('notes');
+      if (notes && notes.getBoundingClientRect().top <= vh * 0.5) current = 'notes';
+      dockLinks.forEach((a) => {
+        const on = a.dataset.dock === current;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
     };
-    layout();
-    addEventListener('resize', layout);
-
-    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-    let last = -1;
-    let cur = { x: 0, y: 0, s: 1, tilt: 0 };
-    let first = true;
-    const isSmall = matchMedia('(max-width: 56rem)').matches;
-
-    const frame = () => {
-      requestAnimationFrame(frame);
-      const t = Math.max(0, scrollY / innerHeight);
-      const i = Math.min(Math.floor(t), steps.length - 1);
-      const j = Math.min(i + 1, steps.length - 1);
-      const k = ease(Math.min(1, Math.max(0, (t - i - 0.35) / 0.65)));
-      const a = cams[i];
-      const b = cams[j];
-      // zoom out a little in the middle of each move, like a real canvas pan
-      const dip = Math.sin(Math.PI * k) * (i === j ? 0 : 0.28);
-      const target = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: lerp(a.s, b.s, k) * (1 - dip), tilt: lerp(a.tilt, b.tilt, k) };
-      const q = first ? 1 : 0.14;
-      first = false;
-      cur = { x: lerp(cur.x, target.x, q), y: lerp(cur.y, target.y, q), s: lerp(cur.s, target.s, q), tilt: lerp(cur.tilt, target.tilt, q) };
-      const vw = vp.clientWidth;
-      const vh = vp.clientHeight;
-      const tiltX = cur.tilt * (isSmall ? 40 : 52);
-      const tiltZ = cur.tilt * -18;
-      plane.style.transform = `translate(${vw / 2}px, ${vh / 2}px) rotateX(${tiltX}deg) rotateZ(${tiltZ}deg) scale(${cur.s}) translate(${-cur.x}px, ${-cur.y}px)`;
-      tool.style.setProperty('--tilt', String(cur.tilt));
-      if (zoomEl) zoomEl.textContent = `${Math.round(cur.s * 100)}%`;
-
-      const active = steps[k > 0.5 ? j : i];
-      if (active !== steps[last]) {
-        last = steps.indexOf(active);
-        frames.forEach((f) => f.classList.toggle('active', f.dataset.frame === active));
-        tool.classList.toggle('is-overview', active.startsWith('overview'));
-        layers.forEach((l) => {
-          const on = l.dataset.layer === active;
-          l.classList.toggle('on', on);
-          if (on) l.setAttribute('aria-current', 'location');
-          else l.removeAttribute('aria-current');
-        });
-        const f = frames.find((x) => x.dataset.frame === active);
-        const name = prop('name');
-        if (name) name.textContent = f ? (f.querySelector('.frame-label')?.textContent ?? '') : 'Canvas';
-        const m = f ? (f.style.transform.match(/translate\((-?[\d.]+)px, (-?[\d.]+)px\)/) ?? []) : [];
-        prop('x')!.textContent = f ? String(Math.round(Number(m[1]))) : '0';
-        prop('y')!.textContent = f ? String(Math.round(Number(m[2]))) : '0';
-        prop('w')!.textContent = String(FW);
-        prop('h')!.textContent = String(FH);
-      }
-    };
-    frame();
-
-    // Jump to a frame: layers panel links and keyboard focus
-    const goTo = (id: string, smooth = true) => {
-      const s = steps.indexOf(id);
-      if (s >= 0) scrollTo({ top: s * innerHeight, behavior: smooth ? 'smooth' : 'auto' });
-    };
-    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-      const id = a.getAttribute('href')!.slice(1);
-      if (steps.includes(id)) a.addEventListener('click', (e) => { e.preventDefault(); goTo(id); });
-    });
-    plane.addEventListener('focusin', (e) => {
-      const f = (e.target as HTMLElement).closest<HTMLElement>('[data-frame]');
-      if (f && !f.classList.contains('active')) goTo(f.dataset.frame!, false);
-    });
+    tick();
+  } else {
+    cards.forEach((c) => c.classList.add('on'));
+    pins.forEach((x) => x.classList.add('seen'));
   }
 </script>
 
 <style>
-  /* ---------- Tool window ---------- */
-  .tool {
-    position: relative;
-    background:
-      radial-gradient(var(--canvas-dot) 1px, transparent 1.4px) 0 0 / 22px 22px,
-      var(--canvas);
-  }
+  /* ---------- Scene frame ---------- */
+  .scene { --p: 1; position: relative; }
+  .stage { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-content: center; padding-block: calc(var(--nav-height) + var(--space-xl)) var(--space-3xl); }
 
-  .layers,
-  .props {
-    display: none;
-  }
+  :global(html.story-mode) .scene[data-len] { height: calc(var(--len, 1) * 100vh); }
+  :global(html.story-mode) .scene[data-len] > .stage { position: sticky; top: 0; height: 100vh; min-height: 0; overflow: hidden; }
+  :global(html.story-mode) .hero { --len: 1.6; }
+  :global(html.story-mode) .story { --len: 2.6; }
+  :global(html.story-mode) .map { --len: 4; }
+  :global(html.story-mode) .shelf { --len: 2.4; }
+  :global(html.story-mode) .box { --len: 2.6; }
+  :global(html.story-mode) .years { --len: 2.4; }
+  :global(html.story-mode) .board { --len: 1.8; }
+  :global(html.story-mode) :global(.site-header) { margin-bottom: calc(-1 * var(--nav-height)); }
 
-  .viewport {
-    position: relative;
-  }
+  h2 { font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-size: clamp(2.4rem, 1.4rem + 3.6vw, 4.6rem); max-width: 18ch; }
 
-  .plane {
-    display: grid;
-    gap: var(--space-2xl);
-    padding: var(--space-2xl) var(--gutter);
-    max-width: calc(1000px + 2 * var(--gutter));
-    margin-inline: auto;
-  }
-
-  .canvas-hint {
-    display: none;
-  }
-
-  /* canvas mode: the window is fixed, scrolling moves the camera */
-  .tool.is-canvas {
-    position: fixed;
-    inset: var(--nav-height) 0 0 0;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 230px;
-  }
-
-  .is-canvas .layers,
-  .is-canvas .props {
-    display: block;
-    z-index: 2;
-    padding: var(--space-md);
-    background: var(--chrome);
-    color: var(--chrome-ink);
-    font-size: 0.82rem;
-    overflow-y: auto;
-  }
-
-  .is-canvas .layers { grid-area: 1 / 1; border-right: 1px solid var(--chrome-2); }
-  .is-canvas .props { grid-area: 1 / 3; border-left: 1px solid var(--chrome-2); }
-  .is-canvas .viewport { grid-area: 1 / 2; }
-
-  .is-canvas .viewport {
-    overflow: hidden;
-    perspective: 1800px;
-  }
-
-  .is-canvas .plane {
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 0;
-    max-width: none;
-    margin: 0;
-    transform-origin: 0 0;
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-
-  .is-canvas .frame {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1000px;
-    height: 640px;
-  }
-
-  .is-canvas .canvas-hint {
-    display: block;
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    transform: translateX(-50%);
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--chrome);
-    color: var(--chrome-ink);
-    font-size: 0.78rem;
-    white-space: nowrap;
-  }
-
-  .spacer { height: 0; }
-
-  :global(html.canvas-mode) :global(.site-footer) {
-    margin-top: 100vh;
-  }
-
-  .panel-title {
-    color: var(--chrome-muted);
-    font-size: 0.72rem;
-    margin-bottom: var(--space-xs);
-  }
-
-  .panel-gap { margin-top: var(--space-lg); }
-
-  .layers ol,
-  .people {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 2px;
-  }
-
-  .layers a {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    color: var(--chrome-ink);
-    text-decoration: none;
-  }
-
-  .layers a:hover { background: var(--chrome-2); }
-  .layers a.on { background: var(--select); color: #fff; }
-  .layers a:focus-visible { outline: 2px solid var(--select); outline-offset: 1px; }
-
-  .layer-icon { font-family: var(--font-mono); color: var(--chrome-muted); }
-  .layers a.on .layer-icon { color: #fff; }
-
-  .people li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-
-  .prop-name { font-weight: 600; margin-bottom: var(--space-sm); }
-
-  .prop-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .prop-grid div {
-    display: flex;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    background: var(--chrome-2);
-    font-family: var(--font-mono);
-  }
-
-  .prop-grid dt { color: var(--chrome-muted); }
-
-  .prop-fill { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); }
-  .swatch { width: 16px; height: 16px; border-radius: 4px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--chrome-muted); }
-
-  /* ---------- Frames ---------- */
-  .frame {
-    position: relative;
-    min-width: 0;
-  }
-
-  .frame-label {
-    position: absolute;
-    bottom: 100%;
-    left: 0;
-    padding-bottom: 6px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--color-muted);
-    white-space: nowrap;
-  }
-
-  .frame.active .frame-label { color: var(--select); }
-
-  .frame-body {
-    position: relative;
-    height: 100%;
-    min-height: 560px;
-    padding: 56px;
-    background: var(--paper-2);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 30px 60px -30px rgb(0 0 0 / 0.35);
-    overflow: hidden;
-    transition: box-shadow 400ms var(--ease-out);
-  }
-
-  .frame.active .frame-body {
-    box-shadow: 0 0 0 2px var(--select), 0 40px 80px -30px rgb(0 0 0 / 0.4);
-  }
-
-  .is-canvas .frame-body { min-height: 0; }
-
-  .tool.is-overview .frame-body {
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 60px 80px -30px rgb(0 0 0 / 0.45);
-  }
-
-  .mono {
-    font-family: var(--font-mono);
-    font-size: 14px;
-    color: var(--color-muted);
-  }
-
-  .frame h2 {
-    font-size: 52px;
-    letter-spacing: -0.035em;
-    line-height: 1;
-    max-width: 18ch;
+  mark {
+    background: linear-gradient(transparent 58%, var(--marker) 58% 92%, transparent 92%);
+    color: inherit;
+    padding-inline: 0.04em;
   }
 
   .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 22px;
-    border-radius: 10px;
-    border: 1.5px solid var(--color-ink);
-    background: var(--paper-2);
-    color: var(--color-ink);
-    font-weight: 600;
-    font-size: 17px;
-    text-decoration: none;
+    display: inline-flex; align-items: center; min-height: 50px; padding: 0 24px; border-radius: 999px;
+    border: 1.5px solid var(--color-ink); background: var(--paper-2); color: var(--color-ink);
+    font-weight: 650; text-decoration: none; transition: transform 200ms var(--ease-out), background-color 200ms;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn--dark { background: var(--color-ink); color: var(--color-paper); }
+  .btn:focus-visible, .stage a:focus-visible, .dock a:focus-visible { outline: 3px solid var(--blue-500); outline-offset: 3px; }
+
+  /* ---------- 0 Sky ---------- */
+  .hero .stage { align-content: start; padding-top: calc(var(--nav-height) + clamp(48px, 10vh, 120px)); }
+  .sky { position: absolute; inset: 0; background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low) 80%); overflow: hidden; }
+  .sun { position: absolute; right: 16%; top: 18%; width: 120px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff6c9 0 40%, #ffd76a 41% 60%, transparent 62%); transform: translateY(calc(var(--p) * 120px)); }
+  .cloud { position: absolute; width: var(--w); height: calc(var(--w) * 0.3); border-radius: 999px; background: var(--cloud); opacity: 0.95; }
+  .cloud::before, .cloud::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+  .cloud::before { width: 46%; aspect-ratio: 1; left: 14%; bottom: 30%; }
+  .cloud::after { width: 34%; aspect-ratio: 1; left: 50%; bottom: 42%; }
+  .c1 { --w: 300px; left: 4%; top: 12%; transform: translateX(calc(var(--p) * -160px)); }
+  .c2 { --w: 200px; right: 30%; top: 30%; transform: translateX(calc(var(--p) * 140px)); }
+  .c3 { --w: 360px; right: -60px; top: 6%; opacity: 0.8; transform: translateX(calc(var(--p) * 220px)); }
+  .kite { position: absolute; right: 26%; top: 34%; width: 54px; height: 66px; transform: translate(calc(var(--p) * -60px), calc(var(--p) * -120px)) rotate(14deg); }
+  .kite::before { content: ''; position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%); background: linear-gradient(135deg, var(--red-500) 50%, var(--marker) 50%); }
+  .kite i { position: absolute; left: 50%; top: 100%; width: 1.5px; height: 260px; background: color-mix(in srgb, var(--color-ink) 45%, transparent); transform-origin: top; transform: rotate(18deg); }
+  :global(html.motion-ok) .kite { animation: bob 4s var(--ease-in-out) infinite alternate; }
+  @keyframes bob { to { translate: 6px -10px; } }
+  .hills { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 48%; }
+  .hills .h1 { fill: var(--hill-1); transform: translateY(calc(var(--p) * 30px)); }
+  .hills .h2 { fill: var(--hill-2); transform: translateY(calc(var(--p) * 60px)); }
+  .hills .h3 { fill: var(--hill-3); transform: translateY(calc(var(--p) * 90px)); }
+  .office { position: absolute; left: 62%; bottom: 33%; display: grid; grid-template-columns: repeat(3, 10px); gap: 6px; padding: 12px 10px 18px; border-radius: 6px 6px 0 0; background: #f4efe4; box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.3); transform: translateY(calc(var(--p) * 40px)); }
+  .office i { height: 12px; background: var(--sky-mid); border-radius: 2px; }
+  .hero-copy { position: relative; transform: translateY(calc(var(--p) * -80px)); opacity: calc(1.4 - var(--p) * 1.4); }
+  :global(html:not(.story-mode)) .hero-copy { opacity: 1; transform: none; }
+  .hero h1 { font-size: clamp(2.6rem, 1.2rem + 4.6vw, 5.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; max-width: 15ch; color: #10223d; }
+  :root[data-theme='dark'] .hero h1, :root[data-theme='dark'] .hero-sub { color: #f6f2e8; }
+  .hero-sub { margin-top: var(--space-md); font-size: var(--text-lead); font-weight: 500; color: #1d3557; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--space-lg); }
+
+  /* ---------- 1 Story ---------- */
+  .story-text { font-family: var(--font-display); font-size: clamp(1.7rem, 1rem + 2.6vw, 3.4rem); font-weight: 700; line-height: 1.22; letter-spacing: -0.03em; max-width: 24ch; }
+  .w { transition: color 300ms var(--ease-out), background-size 500ms var(--ease-out); }
+  :global(html.story-mode) .w { color: color-mix(in srgb, var(--color-ink) 22%, transparent); }
+  :global(html.story-mode) .w.on { color: var(--color-ink); }
+  .w.m { background: linear-gradient(var(--marker), var(--marker)) 0 88% / 100% 40% no-repeat; }
+  :global(html.story-mode) .w.m { background-size: 0% 40%; }
+  :global(html.story-mode) .w.m.on { background-size: 100% 40%; }
+  .stickies { list-style: none; padding: 0; margin: var(--space-xl) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-md); }
+  .stickies li { width: 220px; padding: 16px; background: var(--c); color: #1d1b17; font-weight: 600; font-size: 15px; line-height: 1.35; box-shadow: 0 14px 22px -16px rgb(0 0 0 / 0.5); transform: rotate(var(--r)); }
+  @media (min-width: 64rem) {
+    .story .stage { grid-template-columns: minmax(0, 1fr) 260px; align-items: center; gap: var(--space-xl); }
+    .stickies { display: grid; margin: 0; }
+  }
+  :global(html.story-mode) .stickies li { transition: transform 600ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 300ms; }
+  :global(html.story-mode) .stickies li { opacity: clamp(0, (var(--p) - 0.55) * 6, 1); }
+
+  /* ---------- 2 Map ---------- */
+  .map .stage { padding: 0; }
+  .map-world { position: absolute; inset: 0; overflow: hidden; background: #efe9dc; }
+  :root[data-theme='dark'] .map-world { background: #1b1d22; }
+  .map-plane { position: absolute; left: 50%; top: 50%; width: 1400px; height: 1000px; transform: translate(-50%, -50%); transform-origin: center; will-change: transform;
+    background: radial-gradient(color-mix(in srgb, var(--color-ink) 10%, transparent) 1px, transparent 1.5px) 0 0 / 26px 26px; }
+  .roads, .route { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .roads path { fill: none; stroke: var(--paper-2); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-width: 14px; }
+  .route path { fill: none; stroke: var(--blue-500); stroke-width: 5px; stroke-dasharray: 1; stroke-dashoffset: 0; stroke-linecap: round; transition: stroke-dashoffset 700ms var(--ease-out); }
+  .lake { position: absolute; border-radius: 50%; background: var(--sky-mid); opacity: 0.8; }
+  .l1 { left: 58%; top: 30%; width: 12%; height: 14%; }
+  .l2 { left: 8%; top: 44%; width: 8%; height: 10%; }
+  .park { position: absolute; border-radius: 30%; background: color-mix(in srgb, var(--hill-1) 60%, transparent); }
+  .p1 { left: 30%; top: 60%; width: 10%; height: 12%; }
+  .p2 { left: 64%; top: 76%; width: 9%; height: 10%; }
+  .pin { position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; gap: 6px; transform: translate(-50%, -100%) scale(0.8); opacity: 0.55; transition: transform 500ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 300ms; }
+  .pin i { width: 34px; height: 34px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--c); box-shadow: 0 8px 14px -6px rgb(0 0 0 / 0.45); }
+  .pin b { padding: 4px 10px; border-radius: 999px; background: var(--paper-2); color: var(--color-ink); font-size: 14px; white-space: nowrap; box-shadow: 0 4px 10px -6px rgb(0 0 0 / 0.4); }
+  .pin.seen { opacity: 1; transform: translate(-50%, -100%) scale(0.9); }
+  .pin.on { transform: translate(-50%, -100%) scale(1.25); }
+  .map-copy { position: relative; z-index: 2; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; padding-top: calc(var(--nav-height) + var(--space-xl)); pointer-events: none; }
+  :global(html.story-mode) .map-copy { position: absolute; inset: 0; min-height: 0; }
+  .map-copy h2 { text-shadow: 0 0 24px #efe9dc; }
+  :root[data-theme='dark'] .map-copy h2 { text-shadow: 0 0 24px #1b1d22; }
+  .stop-cards { list-style: none; padding: 0; margin: 0; position: relative; align-self: end; margin-bottom: 110px; }
+  .stop-card { pointer-events: auto; max-width: 380px; padding: var(--space-lg); border-radius: 20px; background: var(--paper-2); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.45); }
+  .stop-card h3 { font-family: var(--font-display); font-size: 1.8rem; letter-spacing: -0.03em; margin-block: 4px 8px; }
+  .stop-card p { color: var(--color-muted); }
+  .stop-card a { display: inline-block; margin-top: 12px; font-weight: 650; color: var(--color-ink); }
+  .kind { display: flex; align-items: center; gap: 8px; font-size: var(--text-small); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  :global(html.story-mode) .stop-card { position: absolute; left: 0; bottom: 0; opacity: 0; transform: translateY(20px); visibility: hidden; transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out), visibility 0s 400ms; }
+  :global(html.story-mode) .stop-card.on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  :global(html:not(.story-mode)) .stop-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-md); margin-top: 50vh; }
+
+  /* ---------- 3 Shelf ---------- */
+  .shelf .stage { justify-items: center; text-align: center; }
+  .shelf h2 { margin-inline: auto; }
+  .stand { position: relative; width: min(100%, 980px); margin-top: var(--space-xl); perspective: 1400px; }
+  .cards { list-style: none; padding: 0 4%; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: end; transform-style: preserve-3d; }
+  .card { --t: clamp(0, (var(--p) - var(--k) * 0.14) * 3, 1); transform: translateY(calc((1 - var(--t)) * 70%)) rotateX(calc((1 - var(--t)) * 30deg)) rotate(calc((var(--k) - 1) * var(--t) * 3deg)); opacity: calc(0.2 + var(--t)); transform-origin: bottom center; }
+  .card a { display: grid; align-content: space-between; gap: 14px; min-height: clamp(300px, 46vh, 440px); padding: 22px; border-radius: 20px 20px 6px 6px; background: var(--bg); color: var(--ink); text-align: left; text-decoration: none; box-shadow: inset 0 -30px 40px -30px rgb(0 0 0 / 0.25), 0 30px 40px -30px rgb(0 0 0 / 0.5); transition: transform 300ms var(--ease-out); }
+  .card a:hover, .card a:focus-visible { transform: translateY(-18px); }
+  .card-no { font-size: var(--text-small); font-weight: 600; opacity: 0.85; }
+  .card-title { font-family: var(--font-display); font-size: clamp(1.4rem, 1rem + 1.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; }
+  .card-tags { font-size: 13px; opacity: 0.85; }
+  .card-open { justify-self: start; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / 0.22); font-weight: 650; font-size: 14px; }
+  .base { display: block; height: 64px; margin-top: -26px; border-radius: 14px; background: linear-gradient(180deg, var(--wood), var(--wood-dark)); box-shadow: 0 30px 40px -24px rgb(0 0 0 / 0.5); position: relative; z-index: 2; transform: rotateX(30deg); transform-origin: top; }
+  @media (max-width: 40rem) {
+    .cards { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .card a { min-height: 0; padding: 16px; border-radius: 16px; }
+    .card-tags { display: none; }
+    .base { height: 28px; margin-top: -14px; }
   }
 
-  .btn:hover { background: var(--color-surface); }
-  .btn--primary { background: var(--select); border-color: var(--select); color: #fff; }
-  .btn--primary:hover { background: #1f47d6; }
-  .btn:focus-visible { outline: 3px solid var(--select); outline-offset: 3px; }
+  /* ---------- 4 Box ---------- */
+  .box .stage { justify-items: center; text-align: center; }
+  .box h2 { margin-inline: auto; }
+  .box-sub { margin-top: var(--space-sm); color: var(--color-muted); max-width: 46ch; }
+  .chips { list-style: none; padding: 0; margin: var(--space-xl) 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 860px; position: relative; z-index: 3; }
+  .chips li { --t: clamp(0, (var(--p) - 0.3 - var(--i) * 0.012) * 4, 1); padding: 9px 16px; border-radius: 12px; background: var(--bg); color: #1d1b17; font-weight: 600; font-size: 15px; box-shadow: 0 8px 16px -10px rgb(0 0 0 / 0.35);
+    transform: translate(calc((1 - var(--t)) * var(--dx, 0px)), calc((1 - var(--t)) * var(--dy, 0px))) scale(calc(0.3 + var(--t) * 0.7)) rotate(calc((1 - var(--t)) * 40deg)); opacity: calc(var(--t) * 1.5); }
+  .legend { list-style: none; padding: 0; margin: var(--space-md) 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font-size: var(--text-small); color: var(--color-muted); opacity: clamp(0, (var(--p) - 0.75) * 5, 1); }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .legend span { width: 12px; height: 12px; border-radius: 4px; background: var(--bg); }
+  .gift { position: relative; width: 150px; height: 150px; margin-top: var(--space-xl); }
+  .gift .body { position: absolute; inset: 30px 10px 0; border-radius: 10px; background: var(--box); box-shadow: 0 30px 40px -20px rgb(0 0 0 / 0.5); }
+  .gift .body i, .gift .lid i { position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; transform: translateX(-50%); background: var(--box-ribbon); }
+  .gift .lid { position: absolute; left: 0; right: 0; top: 10px; height: 34px; border-radius: 8px; background: color-mix(in srgb, var(--box) 85%, #fff); z-index: 2;
+    --o: clamp(0, (var(--p) - 0.12) * 6, 1); transform: translate(calc(var(--o) * 150px), calc(var(--o) * 60px)) rotate(calc(var(--o) * 80deg)); }
+  .gift .glow { position: absolute; left: 50%; top: 20px; width: 220px; height: 220px; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--marker) 80%, transparent), transparent 65%); opacity: clamp(0, (var(--p) - 0.15) * 4, 0.9); z-index: -1; }
+  :global(html:not(.story-mode)) .gift { display: none; }
 
-  /* cursors */
-  .cursor {
-    --cc: var(--select);
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    display: inline-flex;
-    align-items: flex-start;
-    pointer-events: none;
-    z-index: 3;
-    filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.2));
+  @media (max-width: 40rem) {
+    .chips { gap: 6px; margin-top: var(--space-md); }
+    .chips li { padding: 6px 10px; font-size: 13px; }
+    .legend { display: none; }
+    .gift { transform: scale(0.7); margin-top: 0; }
+    .box-sub { font-size: 15px; }
   }
 
-  .cursor--c { --cc: var(--claude); }
-
-  .cursor i {
-    width: 0;
-    height: 0;
-    border-left: 9px solid var(--cc);
-    border-right: 9px solid transparent;
-    border-bottom: 20px solid transparent;
+  /* ---------- 5 Wave ---------- */
+  .wave { position: relative; margin-top: var(--space-2xl); height: 360px; }
+  .wave svg { position: absolute; left: 0; right: 0; top: 60px; width: 100%; height: 240px; overflow: visible; }
+  .wave path { fill: none; stroke-width: 4px; vector-effect: non-scaling-stroke; }
+  .wave .track { stroke: var(--color-rule-strong); stroke-dasharray: 0.006 0.01; }
+  .wave .ink { stroke: var(--violet-500); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p) * 1.1); stroke-linecap: round; }
+  .stops { list-style: none; padding: 0; margin: 0; }
+  .stops li { --t: clamp(0, (var(--p) * 1.1 - var(--k) * 0.2) * 6, 1); position: absolute; left: var(--x); top: 300px; width: 18%; translate: -50% 0; display: grid; justify-items: center; text-align: center; gap: 2px; opacity: var(--t); transform: translateY(calc((1 - var(--t)) * 16px)); }
+  .stops li.up { top: 0; }
+  .stops li .node { position: absolute; left: 50%; top: -120px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--paper-2); border: 4px solid var(--violet-500); }
+  .stops li.up .node { top: 96px; }
+  .stops li:not(.up) .node { top: -54px; }
+  .when { font-size: var(--text-small); color: var(--violet-500); font-weight: 650; }
+  .what { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+  .stops .body { font-size: 14px; color: var(--color-muted); line-height: 1.35; }
+  @media (max-width: 48rem) {
+    .wave { height: auto; }
+    .wave svg { display: none; }
+    .stops { display: grid; gap: 18px; border-left: 4px solid var(--violet-500); padding-left: 20px; }
+    .stops li, .stops li.up { position: relative; left: auto; top: auto; width: auto; translate: none; justify-items: start; text-align: left; }
+    .stops li .node, .stops li.up .node, .stops li:not(.up) .node { top: 4px; bottom: auto; left: -32px; margin: 0; }
   }
 
-  .cursor b {
-    margin: 16px 0 0 -4px;
-    padding: 4px 9px;
-    border-radius: 6px 6px 6px 2px;
-    background: var(--cc);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
+  /* ---------- 6 Corkboard ---------- */
+  .cork { position: relative; margin-top: var(--space-xl); padding: clamp(20px, 4vw, 48px); border-radius: 18px; border: 14px solid var(--wood); background: radial-gradient(var(--cork-dot) 1.2px, transparent 1.6px) 0 0 / 9px 9px, var(--cork); box-shadow: 0 40px 60px -40px rgb(0 0 0 / 0.6);
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 36px); align-items: start; }
+  @media (min-width: 56rem) { .cork { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 36px 28px; gap: 22px; } .photo { aspect-ratio: 4 / 5; } }
+  .cork > * { --t: clamp(0, (var(--p) * 1.6 - var(--k) * 0.12) * 4, 1); position: relative; transform: rotate(var(--r)) translateY(calc((1 - var(--t)) * -40px)) scale(calc(0.9 + var(--t) * 0.1)); opacity: var(--t); box-shadow: 0 16px 24px -16px rgb(0 0 0 / 0.6); }
+  .cork > *::before { content: ''; position: absolute; left: 50%; top: -8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--pin-red); box-shadow: 0 3px 4px rgb(0 0 0 / 0.35); z-index: 2; }
+  .polaroid { margin: 0; padding: 12px 12px 18px; background: #fffdf8; color: #1d1b17; }
+  .photo { display: grid; place-items: center; aspect-ratio: 1; background: #e9e3d6; padding: 10px; text-align: center; font-size: 13px; }
+  .polaroid figcaption { margin-top: 10px; font-family: var(--font-display); font-weight: 700; text-align: center; }
+  .note { padding: 18px; min-height: 150px; background: var(--c); color: #1d1b17; font-weight: 600; font-size: 17px; line-height: 1.35; }
+  .nk { font-size: 13px; font-weight: 500; margin-bottom: 6px; opacity: 0.75; }
+  @media (max-width: 40rem) { .cork { grid-template-columns: repeat(2, minmax(0, 1fr)); border-width: 8px; } .note { font-size: 14px; min-height: 0; padding: 12px; } }
 
-  :global(html.motion-ok) .frame.active .cursor {
-    animation: wander 5s var(--ease-in-out) infinite alternate;
-  }
+  /* ---------- 7 Notes ---------- */
+  .notes .stage { padding-bottom: var(--space-4xl); }
+  .notes-sub { margin-top: var(--space-sm); color: var(--color-muted); }
+  .wall { list-style: none; padding: 0; margin: var(--space-xl) 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 18px; }
+  .wall :global(.sticky) { min-height: 160px; padding: 18px; display: grid; align-content: space-between; gap: 10px; background: var(--c); color: #1d1b17; font-weight: 600; line-height: 1.35; transform: rotate(var(--r)); box-shadow: 0 16px 24px -16px rgb(0 0 0 / 0.5); overflow-wrap: anywhere; }
+  .wall :global(.by) { font-size: 13px; font-weight: 500; opacity: 0.7; }
+  .wall :global(.fresh) { animation: stick 500ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @keyframes stick { from { transform: translateY(-30px) rotate(0) scale(1.1); opacity: 0; } }
+  .composer { margin-top: var(--space-xl); display: grid; gap: 10px; max-width: 560px; }
+  .composer label { font-weight: 650; }
+  .composer textarea, .composer input { font: inherit; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--color-rule-strong); background: var(--paper-2); color: var(--color-ink); }
+  .composer textarea:focus-visible, .composer input:focus-visible { outline: 3px solid var(--blue-500); outline-offset: 1px; }
+  .composer-row { display: flex; gap: 10px; }
+  .composer-row input { flex: 1; min-width: 0; }
+  .fine { font-size: var(--text-small); color: var(--color-muted); }
 
-  @keyframes wander {
-    0% { transform: translate(0, 0); }
-    40% { transform: translate(-60px, 24px); }
-    100% { transform: translate(30px, -18px); }
-  }
-
-  /* ---------- Hero frame ---------- */
-  .f-hero { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; }
-
-  .selected {
-    position: relative;
-    align-self: flex-start;
-    margin-top: 18px;
-    padding: 4px 10px;
-    outline: 1.5px solid var(--select);
-  }
-
-  .h {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    background: var(--paper-2);
-    border: 1.5px solid var(--select);
-  }
-
-  .h1 { left: -5px; top: -5px; }
-  .h2 { right: -5px; top: -5px; }
-  .h3 { left: -5px; bottom: -5px; }
-  .h4 { right: -5px; bottom: -5px; }
-
-  .dims {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + 8px);
-    transform: translateX(-50%);
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: var(--select);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  .hero-name {
-    font-size: 132px;
-    letter-spacing: -0.055em;
-    line-height: 0.95;
-    white-space: nowrap;
-    overflow: hidden;
-    max-width: none;
-  }
-
-  .ch { display: inline-block; }
-
-  .hero-line {
-    margin-top: 44px;
-    font-family: var(--font-display);
-    font-size: 30px;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-
-  .swap { display: inline-grid; vertical-align: bottom; color: var(--select); }
-  .swap-word { grid-area: 1 / 1; white-space: nowrap; opacity: 0; transform: translateY(0.4em); transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); }
-  .swap-word.on { opacity: 1; transform: none; }
-
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
-
-  /* ---------- About me frame ---------- */
-  .f-me { position: relative; height: 100%; }
-  .notes {
-    list-style: none;
-    padding: 0;
-    margin: 40px 0 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
-    max-width: 720px;
-  }
-
-  .notes li {
-    min-height: 150px;
-    padding: 20px;
-    background: var(--c);
-    color: #1d1d1f;
-    font-size: 19px;
-    font-weight: 500;
-    line-height: 1.35;
-    transform: rotate(var(--r));
-    box-shadow: 0 12px 20px -14px rgb(0 0 0 / 0.4);
-  }
-
-  :global(html.motion-ok) .notes li {
-    transition: transform 600ms cubic-bezier(0.3, 1.5, 0.5, 1), opacity 300ms;
-  }
-
-  :global(html.motion-ok) .tool.is-canvas .frame:not(.active) .notes li {
-    transform: rotate(var(--r)) translateY(30px) scale(0.9);
-    opacity: 0.5;
-  }
-
-  /* ---------- Atoms to a page ---------- */
-  .f-sys { position: relative; height: 100%; }
-  .sys-cols {
-    display: grid;
-    grid-template-columns: 0.8fr 1fr 1.4fr;
-    gap: 28px;
-    margin-top: 36px;
-  }
-
-  .sys-col { display: grid; align-content: start; gap: 14px; }
-
-  .a-btn { display: inline-flex; justify-self: start; padding: 9px 16px; border-radius: 8px; background: var(--select); color: #fff; font-weight: 600; font-size: 15px; }
-  .a-input { display: inline-flex; padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--color-rule-strong); color: var(--color-muted); font-size: 15px; min-width: 0; flex: 1; }
-  .a-check { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
-  .a-check i { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--select); }
-  .a-tag { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--blue-100); color: var(--blue-900); font-size: 13px; font-weight: 600; }
-  .m-search { display: flex; gap: 8px; }
-  .m-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--color-rule); }
-  .bar { height: 10px; border-radius: 5px; background: var(--color-rule-strong); }
-  .w60 { flex: 1; }
-  .page { display: grid; gap: 10px; padding: 16px; border-radius: 12px; border: 1.5px dashed var(--select); }
-
-  .sys-note { position: absolute; bottom: 0; left: 0; font-size: 18px; color: var(--color-muted); max-width: 40ch; }
-
-  :global(html.motion-ok) .page > * {
-    transition: transform 700ms var(--ease-out), opacity 500ms var(--ease-out);
-    transition-delay: calc(var(--k, 0) * 120ms + 200ms);
-  }
-
-  :global(html.motion-ok) .tool.is-canvas .frame:not(.active) .page > * {
-    transform: translateX(-260px);
-    opacity: 0;
-  }
-
-  /* ---------- Project frames ---------- */
-  .f-proj {
-    position: relative;
-    height: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: 40px;
-    align-items: center;
-  }
-
-  .proj-text h2 { margin-block: 10px 18px; font-size: 48px; }
-  .proj-desc { font-size: 19px; line-height: 1.45; color: var(--color-muted); }
-  .proj-tags { margin-block: 16px 28px; font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); }
-
-  .wire {
-    position: relative;
-    height: 420px;
-    border-radius: 14px;
-    border: 1.5px solid var(--color-rule-strong);
-    background: var(--color-paper);
-    overflow: hidden;
-    display: grid;
-    grid-template-rows: 40px minmax(0, 1fr);
-    grid-template-columns: 90px minmax(0, 1fr);
-  }
-
-  .w-nav { grid-column: 1 / -1; background: var(--color-ink); opacity: 0.9; }
-  .w-side { display: grid; align-content: start; gap: 10px; padding: 14px 12px; border-right: 1px solid var(--color-rule); }
-  .w-side i { height: 9px; border-radius: 4px; background: var(--color-rule-strong); }
-  .w-table { display: grid; align-content: start; gap: 10px; padding: 16px; }
-  .w-table i { display: grid; grid-template-columns: 2fr 1fr 0.6fr; gap: 12px; padding: 12px; border-radius: 8px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--color-rule); }
-  .w-table b, .w-grid b { height: 9px; border-radius: 4px; background: var(--color-rule-strong); }
-  .w-table i b:last-child { background: var(--select); }
-
-  .wire--1 { grid-template-columns: minmax(0, 1fr); }
-  .w-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px; }
-  .w-grid i { display: grid; align-content: end; gap: 8px; padding: 12px; border-radius: 10px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--color-rule); }
-  .w-grid i:nth-child(3n + 1) b:first-child { background: var(--teal-600); }
-
-  .wire--2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .w-form { display: grid; align-content: start; gap: 14px; padding: 18px; }
-  .w-form i { height: 38px; border-radius: 8px; border: 1.5px solid var(--color-rule-strong); }
-  .w-chat { display: grid; align-content: end; gap: 10px; padding: 16px; border-left: 1px solid var(--color-rule); background: var(--paper-2); }
-  .w-chat i { height: 34px; border-radius: 12px; background: var(--color-rule); width: 80%; }
-  .w-chat i:nth-child(even) { justify-self: end; background: var(--amber-100); width: 65%; }
-
-  :global(html.motion-ok) .wire i {
-    transition: transform 600ms var(--ease-out), opacity 400ms var(--ease-out);
-    transition-delay: calc(var(--k, 0) * 90ms + 250ms);
-  }
-
-  :global(html.motion-ok) .tool.is-canvas .frame:not(.active) .wire i {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-
-  /* ---------- Version history ---------- */
-  .f-hist h2 { margin-bottom: 6px; }
-  .versions { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 4px; }
-
-  .versions li {
-    display: grid;
-    grid-template-columns: 70px 110px minmax(0, 1fr);
-    align-items: baseline;
-    gap: 16px;
-    padding: 14px 16px;
-    border-radius: 10px;
-    font-size: 18px;
-  }
-
-  .versions li:hover { background: var(--color-surface); }
-  .versions li.current { background: color-mix(in srgb, var(--select) 12%, var(--paper-2)); box-shadow: inset 3px 0 0 var(--select); }
-  .v { font-family: var(--font-mono); font-size: 14px; color: var(--select); }
-  .when { font-weight: 700; }
-
-  /* ---------- Assets ---------- */
-  .libs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-top: 28px; }
-  .lib-name { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
-  .lib-icon { width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
-  .lib ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .lib li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 6px; background: var(--color-surface); font-size: 14px; }
-  .comp-icon { width: 10px; height: 10px; transform: rotate(45deg); border: 1.5px solid var(--claude); }
-  .assets-note { margin-top: 24px; color: var(--color-muted); font-size: 16px; }
-
-  /* ---------- Small screens: tall frames, no side panels ---------- */
-  @media (max-width: 56rem) {
-    .tool.is-canvas { grid-template-columns: minmax(0, 1fr); }
-    .is-canvas .viewport { grid-area: 1 / 1; }
-    .is-canvas .layers, .is-canvas .props { display: none; }
-    .is-canvas .frame { width: 380px; height: 720px; }
-    .frame-body { padding: 28px; }
-    .frame h2, .proj-text h2 { font-size: 34px; }
-    .hero-name { font-size: 64px; }
-    .hero-line { font-size: 21px; margin-top: 30px; }
-    .f-proj { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; }
-    .wire { height: 200px; }
-    .proj-desc { font-size: 16px; }
-    .notes { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-    .notes li { min-height: 0; font-size: 16px; }
-    .sys-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .sys-col:first-child { display: none; }
-    .sys-note { position: static; margin-top: 16px; font-size: 15px; }
-    .versions li { grid-template-columns: 50px minmax(0, 1fr); font-size: 15px; }
-    .versions .what { grid-column: 1 / -1; }
-    .libs { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .lib li { font-size: 12px; }
-  }
+  /* ---------- Dock ---------- */
+  .dock { display: none; }
+  :global(html.story-mode) .dock { display: block; position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 200; max-width: calc(100vw - 24px); padding: 6px; border-radius: 999px; background: color-mix(in srgb, var(--paper-2) 88%, transparent); backdrop-filter: blur(10px); box-shadow: 0 14px 30px -14px rgb(0 0 0 / 0.4), 0 0 0 1px var(--color-rule); overflow-x: auto; scrollbar-width: none; }
+  .dock ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
+  .dock a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; color: var(--color-muted); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background-color 200ms, color 200ms; }
+  .dock a:hover { color: var(--color-ink); }
+  .dock a.on { background: var(--color-ink); color: var(--color-paper); }
+  @media (max-width: 40rem) { .dock a { padding: 0 10px; font-size: 13px; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .swap-word { transition: none; }
+    .kite, .wall :global(.fresh) { animation: none !important; }
   }
 </style>
