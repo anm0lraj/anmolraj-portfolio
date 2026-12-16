@@ -12,10 +12,12 @@ import { projects } from '../content/projects';
 import { hero, profile } from '../content/site';
 
 const chapters = [
-  { head: 'Colours that were almost the same.', body: 'Mismatched tokens across products, each one a little different.' },
-  { head: 'Sorted into families.', body: 'Every shade mapped to one ramp in the palette, duplicates merged.' },
-  { head: 'Then one becomes primary.', body: 'One blue, chosen once and used everywhere.' },
-  { head: 'Three products. One palette.', body: 'Pick a strip to open its case study.' },
+  { head: 'March 2024. Ramco Systems.', body: 'Started as a UX design intern, straight into enterprise software.' },
+  { head: 'July 2024. Full time.', body: 'Product designer across SRP, HRP, ERP, logistics and aviation.' },
+  { head: 'Stop one: SRP.', body: 'Untangling a dense enterprise product, workflow first.' },
+  { head: 'Stop two: RXD.', body: 'Components, colour tokens and a portal that keeps them in sync.' },
+  { head: 'Stop three: AI-assisted ERP.', body: 'An exploration, plus aviation designs made with Claude.' },
+  { head: 'Now: Bangalore, hybrid.', body: 'Same route, still moving. Pick a stop to read the story.' },
 ];
 ---
 
@@ -45,7 +47,7 @@ const chapters = [
         <Button href="#work">Explore selected work</Button>
         <Button href="/about" variant="secondary">About me</Button>
       </div>
-      <p class="s3-hint" aria-hidden="true">Scroll to sort the palette</p>
+      <p class="s3-hint" aria-hidden="true">Scroll to start the journey</p>
     </div>
 
     <div class="container s3-copy" aria-hidden="true">
@@ -60,7 +62,7 @@ const chapters = [
       </ol>
     </div>
 
-    <p class="s3-tag" data-s3-tag aria-hidden="true"><strong>Primary</strong> blue 500</p>
+    
 
     <nav class="s3-labels" aria-label="Case studies">
       {projects.map((p, i) => (
@@ -182,7 +184,7 @@ const chapters = [
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-lg);
   }
 
@@ -226,7 +228,7 @@ const chapters = [
 
   /* ---------- 3D mode (script adds .is-3d when WebGL runs and motion is allowed) ---------- */
   .s3:global(.is-3d) {
-    height: 420vh;
+    height: 640vh;
   }
 
   .s3:global(.is-3d) .s3-stage {
@@ -395,7 +397,7 @@ const chapters = [
 
   @media (max-width: 56rem) {
     .s3:global(.is-3d) {
-      height: 340vh;
+      height: 520vh;
     }
 
     .s3:global(.is-3d) .s3-copy {
