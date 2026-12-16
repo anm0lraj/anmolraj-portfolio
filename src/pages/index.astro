@@ -1,18 +1,52 @@
 ---
 /**
- * Home, as one trip. A single 3D map stays behind every scene; each scene is a
- * stop on the route, and each stop holds its content in a travel object:
- * a boarding pass, a postcard, a luggage tag, tickets, a passport, train stubs.
- * The departure board (contact) lives in the footer.
+ * Home, as a swatch book. A 3D field of colour chips sits behind the opening
+ * scenes: they start in chaos, sort into families, close into a fan and give
+ * up one primary. Every scene after that owns a colour: full-bleed word slides,
+ * flip-over project swatches, an experience ramp, token families, and a
+ * colour picker in the footer.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { projects } from '../content/projects';
-import { about, capabilities, experience, hero, profile } from '../content/site';
+import { capabilities, experience, hero, profile } from '../content/site';
 
-const codes: Record<string, string> = { 'srp-modernization': 'SRP', 'rxd-design-system': 'RXD', 'ai-assisted-erp': 'ERP' };
-const inks = ['var(--ink-route)', 'var(--ink-sea)', 'var(--ink-sun)', 'var(--ink-sky)'];
-const stops = ['Departure', 'Intern', 'Full time', 'SRP', 'RXD', 'AI-ERP', 'Passport', 'Changing trains'];
-const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
+const slides = [
+  { word: hero.rotating[0], bg: 'var(--blue-500)', ink: 'var(--on-dark)', token: 'blue 500' },
+  { word: hero.rotating[1], bg: 'var(--teal-600)', ink: 'var(--on-dark)', token: 'teal 600' },
+  { word: hero.rotating[2], bg: 'var(--violet-500)', ink: 'var(--on-dark)', token: 'violet 500' },
+  { word: hero.rotating[3], bg: 'var(--amber-400)', ink: 'var(--amber-900)', token: 'amber 400' },
+];
+
+const swatch: Record<string, { name: string; hex: string; bg: string; ink: string }> = {
+  'srp-modernization': { name: 'blue 700', hex: '#1C3CB5', bg: 'var(--blue-700)', ink: 'var(--on-dark)' },
+  'rxd-design-system': { name: 'teal 600', hex: '#0B8A81', bg: 'var(--teal-600)', ink: 'var(--on-dark)' },
+  'ai-assisted-erp': { name: 'amber 400', hex: '#F3AC2C', bg: 'var(--amber-400)', ink: 'var(--amber-900)' },
+};
+
+const ramp = [
+  { step: '100', when: 'Mar 2024', what: 'Joined Ramco Systems as a UX design intern' },
+  { step: '300', when: 'Jul 2024', what: 'Full time as a Product/UX designer' },
+  { step: '500', when: 'Across', what: experience.points[0] },
+  { step: '700', when: 'Systems', what: experience.points[1] },
+  { step: '900', when: 'Now', what: 'Designing with Claude, including aviation applications, from Bangalore' },
+];
+
+const families = [
+  { token: 'product-ux', bg: 'var(--blue-100)', ink: 'var(--blue-900)', dot: 'var(--blue-500)' },
+  { token: 'design-systems', bg: 'var(--teal-100)', ink: 'var(--teal-900)', dot: 'var(--teal-600)' },
+  { token: 'build', bg: 'var(--violet-100)', ink: 'var(--violet-900)', dot: 'var(--violet-500)' },
+  { token: 'ai-workflow', bg: 'var(--amber-100)', ink: 'var(--amber-900)', dot: 'var(--amber-400)' },
+];
+
+const rail = [
+  { href: '#top', c: 'var(--neutral-500)', label: 'Start' },
+  { href: '#designing', c: 'var(--blue-500)', label: 'Designing' },
+  { href: '#sort', c: 'var(--teal-600)', label: 'Sorting' },
+  { href: '#primary', c: 'var(--green-500)', label: 'Primary' },
+  { href: '#work', c: 'var(--amber-400)', label: 'Work' },
+  { href: '#ramp', c: 'var(--red-500)', label: 'Experience' },
+  { href: '#tokens', c: 'var(--violet-500)', label: 'Capabilities' },
+];
 ---
 
 <BaseLayout
@@ -23,163 +57,158 @@ const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
     <canvas class="world-canvas" data-world-canvas aria-hidden="true"></canvas>
   </div>
 
-  <!-- 00 Departure -->
-  <section class="scene scene--hero" data-stop="0" data-side="left" id="departure" aria-labelledby="hero-title">
-    <div class="container scene-inner">
-      <div class="hero-copy">
-        <p class="kicker" data-hero-line>Now boarding: product design, enterprise UX</p>
-        <h1 id="hero-title" class="hero-name" data-name>
-          {profile.name.split('').map((ch, i) => (
-            <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>
-          ))}
-          <span class="visually-hidden">, {hero.headline}</span>
-        </h1>
-        <p class="hero-line" aria-hidden="true" data-hero-line>
-          Designing{' '}
-          <span class="swap" data-swap>
-            {hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}
-          </span>
-          <br />into clear, scalable experiences.
-        </p>
-        <div class="hero-actions" data-hero-line>
-          <a class="btn btn--primary" href="#stop-1">Start the journey</a>
-          <a class="btn" href="/about">About me</a>
-        </div>
-      </div>
-
-      <article class="pass" aria-label="Boarding pass" data-hero-line data-tilt>
-        <div class="pass-main">
-          <p class="pass-airline">Boarding pass</p>
-          <div class="pass-route">
-            <div><p class="pass-code">CSE</p><p class="pass-sub">{profile.education.school}</p></div>
-            <span class="pass-plane" aria-hidden="true"></span>
-            <div><p class="pass-code">UX</p><p class="pass-sub">Product design</p></div>
-          </div>
-          <dl class="pass-grid">
-            <div><dt>Passenger</dt><dd>{profile.name}</dd></div>
-            <div><dt>Flight</dt><dd>AR 2024</dd></div>
-            <div><dt>Gate</dt><dd>Ramco</dd></div>
-            <div><dt>Flying</dt><dd>{experience.duration}</dd></div>
-          </dl>
-        </div>
-        <div class="pass-stub" aria-hidden="true">
-          <p class="pass-airline">Seat</p>
-          <p class="pass-seat">UX1</p>
-          <span class="barcode"></span>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- 01 Intern -->
-  <section class="scene" data-stop="1" data-side="left" id="stop-1" aria-labelledby="s1-title">
-    <div class="container scene-inner">
-      <article class="postcard" data-reveal data-tilt>
-        <div class="postcard-msg">
-          <p class="kicker">Stop 01, March 2024</p>
-          <h2 id="s1-title">Greetings from Ramco Systems</h2>
-          <p>Started as a UX design intern, straight into enterprise software: dense records, long workflows and actions with real consequences.</p>
-        </div>
-        <div class="postcard-side" aria-hidden="true">
-          <span class="stamp">Mar<br />2024</span>
-          <span class="postmark">Intern</span>
-          <span class="lines"><i></i><i></i><i></i></span>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- 02 Full time -->
-  <section class="scene" data-stop="2" data-side="right" id="stop-2" aria-labelledby="s2-title">
-    <div class="container scene-inner scene-inner--right">
-      <article class="tag" data-reveal data-tilt>
-        <span class="tag-hole" aria-hidden="true"></span>
-        <p class="kicker">Stop 02, July 2024</p>
-        <h2 id="s2-title">Full time, {experience.role}</h2>
-        <p class="tag-note">Checked through to:</p>
-        <ul class="stickers" role="list">
-          {domains.map((d, i) => <li style={`--ink:${inks[i % inks.length]}; --r:${(i % 2 ? 1 : -1) * (2 + i)}deg`}>{d}</li>)}
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <!-- 03–05 Destinations -->
-  <div id="work">
-    {projects.map((p, i) => (
-      <section class="scene scene--dest" data-stop={3 + i} data-side={i % 2 ? 'right' : 'left'} id={`dest-${p.slug}`} aria-labelledby={`dest-${p.slug}-title`}>
-        <div class:list={['container', 'scene-inner', { 'scene-inner--right': i % 2 === 1 }]}>
-          <div class="dest" data-reveal>
-            <p class="dest-code" aria-hidden="true">{codes[p.slug]}</p>
-            <article class="ticket" data-tilt>
-              <div class="ticket-main">
-                <p class="kicker">Destination {p.number}{p.status ? `, ${p.status.label.toLowerCase()}` : ''}</p>
-                <h2 class="ticket-title" id={`dest-${p.slug}-title`}>
-                  <a href={`/work/${p.slug}`} class="ticket-link">{p.title}</a>
-                </h2>
-                <p class="ticket-desc">{p.cardDescription}</p>
-                <ul class="ticket-tags" role="list">{p.tags.map((t) => <li>{t}</li>)}</ul>
-              </div>
-              <div class="ticket-stub" aria-hidden="true">
-                <p class="ticket-code">{codes[p.slug]}</p>
-                <p class="ticket-enter">Enter</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-    ))}
-  </div>
-
-  <!-- 06 Passport -->
-  <section class="scene scene--wide" data-stop="6" data-side="center" id="passport" aria-labelledby="pp-title">
+  <!-- 0 Start: chips in chaos -->
+  <section class="scene hero" data-scene="0" aria-labelledby="hero-title">
     <div class="container">
-      <div class="passport" data-reveal>
-        <div class="pp-page pp-id">
-          <p class="kicker">Passport</p>
-          <h2 id="pp-title">What I carry on every trip</h2>
-          <dl class="pp-fields">
-            <div><dt>Name</dt><dd>{profile.name}</dd></div>
-            <div><dt>Trained as</dt><dd>{profile.education.degree}</dd></div>
-            <div><dt>Works as</dt><dd>{profile.experienceRole}</dd></div>
-            <div><dt>Based in</dt><dd>{profile.location}</dd></div>
-          </dl>
+      <p class="token" data-hero-line>product designer / enterprise ux / systems</p>
+      <h1 id="hero-title" class="hero-name" data-name>
+        {profile.name.split('').map((ch, i) => <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>)}
+        <span class="visually-hidden">, {hero.headline}</span>
+      </h1>
+      <p class="hero-line" data-hero-line aria-hidden="true">{hero.headline}</p>
+      <div class="hero-actions" data-hero-line>
+        <a class="btn btn--primary" href="#work">See the work</a>
+        <a class="btn" href="/about">About me</a>
+      </div>
+      <p class="hint" aria-hidden="true">Scroll to sort the colours</p>
+    </div>
+  </section>
+
+  <!-- 1 Designing ___ : full-bleed colour slides -->
+  <section class="slides" id="designing" data-scene="1" data-slides aria-label="What I design">
+    <div class="slides-stage" data-slides-stage style={`--bg:${slides[0].bg}; --ink:${slides[0].ink}`}>
+      {slides.map((s, i) => (
+        <div class:list={['slide', { on: i === 0 }]} data-slide={i} data-bg={s.bg} data-ink={s.ink}>
+          <p class="token slide-token">{s.token}</p>
+          <p class="slide-line"><span class="slide-pre">Designing</span> <span class="slide-word">{s.word}</span></p>
         </div>
-        <div class="pp-page pp-stamps">
-          {capabilities.map((c, i) => (
-            <div class="pp-stamp" style={`--ink:${inks[i]}; --r:${[-6, 4, -3, 7][i]}deg`} data-stamp>
-              <p class="pp-stamp-title">{c.group}</p>
-              <p class="pp-stamp-items">{c.items.join(', ')}</p>
-            </div>
-          ))}
+      ))}
+      <ol class="slide-dots" aria-hidden="true">{slides.map((_, i) => <li data-dot={i} class:list={{ on: i === 0 }}></li>)}</ol>
+    </div>
+  </section>
+
+  <!-- 2 Sorting -->
+  <section class="story" id="sort" data-scene="2" data-p-sort aria-labelledby="sort-title">
+    <div class="story-stick container">
+      <div class="steps">
+        <div class="step" data-p-step="0">
+          <p class="token">rxd / colour tokens</p>
+          <h2 id="sort-title">Colours that were almost the same.</h2>
+          <p>Mismatched tokens across products, each one a little different.</p>
+        </div>
+        <div class="step" data-p-step="1">
+          <p class="token">rxd / palette</p>
+          <h2>Sorted into families.</h2>
+          <p>Every shade mapped to one ramp in the palette, duplicates merged.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 07 Changing trains -->
-  <section class="scene" data-stop="7" data-side="right" id="trains" aria-labelledby="tr-title">
-    <div class="container scene-inner scene-inner--right">
-      <div class="trains" data-reveal>
-        <p class="kicker">Changing trains</p>
-        <h2 id="tr-title">How I design now</h2>
-        <ol class="stubs" role="list">
-          {about.toolShift.map((t, i) => (
-            <li class="stub" style={`--ink:${inks[i]}`}>
-              <p class="stub-stage">{t.stage}</p>
-              <p class="stub-tool">{t.tool}</p>
+  <!-- 3 Primary -->
+  <section class="story" id="primary" data-scene="3" data-p-primary aria-labelledby="primary-title">
+    <div class="story-stick container">
+      <div class="steps">
+        <div class="step" data-p-step="2">
+          <p class="token">rxd / primary</p>
+          <h2 id="primary-title">Then one becomes primary.</h2>
+          <p>One blue, chosen once and used everywhere.</p>
+        </div>
+        <div class="step" data-p-step="3">
+          <p class="token">work / 3 swatches</p>
+          <h2>Three products. One way of working.</h2>
+          <p>Each one has its own colour below.</p>
+        </div>
+      </div>
+    </div>
+    <p class="p-tag" data-p-tag aria-hidden="true"><strong>Primary</strong> blue 500</p>
+  </section>
+
+  <!-- 4 Work: flip-over swatches -->
+  <section class="scene work" id="work" data-scene="4" aria-labelledby="work-title">
+    <div class="container">
+      <header class="head" data-reveal>
+        <p class="token">work / 3 swatches</p>
+        <h2 id="work-title">Selected work</h2>
+        <p class="head-sub">Hover a swatch to turn it over.</p>
+      </header>
+      <ul class="chips" role="list">
+        {projects.map((p, i) => {
+          const s = swatch[p.slug];
+          return (
+            <li class="chip-slot" style={`--i:${i}`} data-reveal>
+              <a class="chip" href={`/work/${p.slug}`} style={`--bg:${s.bg}; --ink:${s.ink}`} aria-labelledby={`chip-${p.slug}`}>
+                <span class="chip-inner">
+                  <span class="chip-face chip-front">
+                    <span class="chip-colour">
+                      <span class="chip-n" aria-hidden="true">{p.number}</span>
+                    </span>
+                    <span class="chip-label">
+                      <span class="token">{s.name} <b>{s.hex}</b></span>
+                      <span class="chip-title" id={`chip-${p.slug}`}>{p.title}</span>
+                    </span>
+                  </span>
+                  <span class="chip-face chip-back">
+                    <span class="token">{s.name}{p.status ? `, ${p.status.label.toLowerCase()}` : ''}</span>
+                    <span class="chip-desc">{p.cardDescription}</span>
+                    <span class="chip-tags">{p.tags.join(', ')}</span>
+                    <span class="chip-open">Open case study</span>
+                  </span>
+                </span>
+              </a>
             </li>
-          ))}
-        </ol>
-        <p class="trains-note">The tools changed. The judgement stays with me. <a href="/about">Read more about me</a></p>
-      </div>
+          );
+        })}
+      </ul>
     </div>
   </section>
 
-  <nav class="route-bar" aria-label="Stops on this page" data-route-bar>
+  <!-- 5 Ramp -->
+  <section class="ramp" id="ramp" data-scene="5" aria-labelledby="ramp-title">
+    <header class="container ramp-head">
+      <p class="token">experience / blue ramp</p>
+      <h2 id="ramp-title">{experience.company}, {experience.duration}</h2>
+    </header>
+    <ol class="bands" role="list" data-bands>
+      {ramp.map((r, i) => (
+        <li class={`band b${r.step}`} style={`--i:${i}`}>
+          <div class="container band-inner">
+            <p class="token band-step">blue {r.step}</p>
+            <p class="band-when">{r.when}</p>
+            <p class="band-what">{r.what}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- 6 Tokens -->
+  <section class="scene tokens" id="tokens" data-scene="6" aria-labelledby="tokens-title">
+    <div class="container">
+      <header class="head" data-reveal>
+        <p class="token">capabilities / tokens</p>
+        <h2 id="tokens-title">What I bring to a team</h2>
+      </header>
+      <div class="pots">
+        {capabilities.map((cap, i) => {
+          const f = families[i];
+          return (
+            <div class="pot" style={`--t-bg:${f.bg}; --t-ink:${f.ink}; --t-dot:${f.dot}`} data-reveal>
+              <p class="token pot-var">--{f.token}</p>
+              <h3 class="pot-name">{cap.group}</h3>
+              <ul class="pot-list" role="list">{cap.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          );
+        })}
+      </div>
+      <p class="note">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+    </div>
+  </section>
+
+  <nav class="rail" aria-label="Scenes on this page">
     <ol role="list">
-      {stops.map((s, i) => (
-        <li><a href={['#departure', '#stop-1', '#stop-2', ...projects.map((p) => `#dest-${p.slug}`), '#passport', '#trains'][i]} data-route-stop={i}><span class="rb-dot" aria-hidden="true"></span><span class="rb-label">{s}</span></a></li>
+      {rail.map((r, i) => (
+        <li><a href={r.href} style={`--c:${r.c}`} data-rail={i}><span class="visually-hidden">{r.label}</span><span class="rail-label" aria-hidden="true">{r.label}</span></a></li>
       ))}
     </ol>
   </nav>
@@ -187,65 +216,57 @@ const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
 
 <script>
   import { initWorld } from '../scripts/scene3d';
-  const ok = document.documentElement.classList.contains('motion-ok');
-  if (ok) {
+  const root = document.documentElement;
+  const motion = root.classList.contains('motion-ok');
+  if (motion) {
     const go = () => initWorld();
     if (document.readyState === 'complete') go();
     else window.addEventListener('load', go, { once: true });
   }
 
-  // Route bar: mark the stop in view
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-route-stop]')];
-  const scenes = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const i = Number((e.target as HTMLElement).dataset.stop);
-      links.forEach((l, k) => {
-        l.classList.toggle('on', k === i);
-        l.classList.toggle('past', k < i);
-        if (k === i) l.setAttribute('aria-current', 'step');
-        else l.removeAttribute('aria-current');
-      });
-    });
-  }, { rootMargin: '-45% 0px -45% 0px' });
-  scenes.forEach((s) => io.observe(s));
+  // Designing ___ slides: the word and the colour change as you scroll
+  const sec = document.querySelector<HTMLElement>('[data-slides]');
+  const stage = document.querySelector<HTMLElement>('[data-slides-stage]');
+  const slides = [...document.querySelectorAll<HTMLElement>('[data-slide]')];
+  const dots = [...document.querySelectorAll<HTMLElement>('[data-dot]')];
+  let cur = 0;
+  const onScroll = () => {
+    if (!sec || !stage) return;
+    const r = sec.getBoundingClientRect();
+    const t = Math.min(0.999, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    const i = Math.floor(t * slides.length);
+    if (i !== cur) {
+      cur = i;
+      slides.forEach((s, k) => s.classList.toggle('on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('on', k === i));
+      stage.style.setProperty('--bg', slides[i].dataset.bg!);
+      stage.style.setProperty('--ink', slides[i].dataset.ink!);
+    }
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 
-  // Travel objects tilt toward the pointer
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (fine && !still) {
-    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * 8).toFixed(2)}deg`);
-        el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2)}deg`);
-      });
-      el.addEventListener('pointerleave', () => {
-        el.style.setProperty('--rx', '0deg');
-        el.style.setProperty('--ry', '0deg');
-      });
-    });
-  }
+  // Ramp bands slide in
+  const bands = document.querySelector('[data-bands]');
+  if (bands) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { bands.classList.add('in'); o.disconnect(); } }, { threshold: 0.2 }).observe(bands);
 
-  // Passport stamps thump down when the passport opens
-  if (!still) {
-    const pp = document.querySelector('.passport');
-    if (pp) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { pp.classList.add('stamped'); o.disconnect(); } }, { threshold: 0.35 }).observe(pp);
-  }
+  // Rail: mark the scene in view
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail]')];
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const i = Number((e.target as HTMLElement).dataset.scene);
+    links.forEach((l, k) => { l.classList.toggle('on', k === i); if (k === i) l.setAttribute('aria-current', 'step'); else l.removeAttribute('aria-current'); });
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  document.querySelectorAll('[data-scene]').forEach((s) => io.observe(s));
 </script>
 
 <style>
-  /* ---------- World ---------- */
   .world {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background:
-      linear-gradient(var(--color-rule) 1px, transparent 1px) 0 0 / 56px 56px,
-      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px) 0 0 / 56px 56px,
-      var(--color-paper);
+    transition: opacity 400ms var(--ease-out);
   }
 
   .world-canvas {
@@ -254,8 +275,10 @@ const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
     display: block;
   }
 
-  :global(main) {
-    position: relative;
+  .token {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--color-muted);
   }
 
   .scene {
@@ -265,100 +288,47 @@ const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
     min-height: 100svh;
     display: flex;
     align-items: center;
-    padding-block: calc(var(--nav-height) + var(--space-xl)) calc(var(--space-3xl) + 24px);
+    padding-block: calc(var(--nav-height) + var(--space-xl)) var(--space-3xl);
   }
 
-  .scene-inner {
+  .scene > .container {
     width: 100%;
-    display: flex;
   }
 
-  .scene-inner--right {
-    justify-content: flex-end;
-  }
-
-  .kicker {
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    color: var(--color-accent);
-  }
-
-  /* shared object surface */
-  .pass,
-  .postcard,
-  .tag,
-  .ticket,
-  .passport,
-  .trains {
-    --rx: 0deg;
-    --ry: 0deg;
-    background: var(--paper-2);
-    color: var(--color-ink);
-    box-shadow: 0 1px 0 var(--color-rule-strong), 0 28px 50px -28px rgb(20 33 61 / 0.45);
-    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
-    transition: transform 400ms var(--ease-out);
-  }
-
-  /* ---------- 00 Departure ---------- */
-  .scene--hero .scene-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
-    align-items: center;
-    gap: var(--space-xl);
-  }
-
-  .hero-copy {
+  /* ---------- 0 Hero ---------- */
+  .hero .container {
     position: relative;
   }
 
-  .hero-copy::before {
+  .hero .container::before {
     content: '';
     position: absolute;
-    inset: -60px -80px;
+    inset: -80px 30% -80px -120px;
     z-index: -1;
-    background: radial-gradient(ellipse at 40% 50%, color-mix(in srgb, var(--color-paper) 88%, transparent) 35%, transparent 70%);
-    pointer-events: none;
+    background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, var(--color-paper) 90%, transparent) 30%, transparent 70%);
   }
 
   .hero-name {
     max-width: none;
     margin-top: var(--space-sm);
-    font-size: clamp(4rem, 1rem + 8.4vw, 9.5rem);
-    line-height: 0.82;
+    font-size: clamp(4.25rem, 1rem + 11vw, 12rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.86;
     white-space: nowrap;
     overflow: hidden;
-    padding-bottom: 0.04em;
+    padding-bottom: 0.06em;
   }
 
-  .ch {
-    display: inline-block;
-  }
+  .ch { display: inline-block; }
 
   .hero-line {
     margin-top: var(--space-md);
-    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.25;
-    max-width: 26ch;
-  }
-
-  .swap {
-    display: inline-grid;
-    vertical-align: bottom;
-    color: var(--color-accent);
-  }
-
-  .swap-word {
-    grid-area: 1 / 1;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translateY(0.4em);
-    transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out);
-  }
-
-  .swap-word.on {
-    opacity: 1;
-    transform: none;
+    max-width: 22ch;
+    font-size: clamp(1.4rem, 1rem + 1.4vw, 2.25rem);
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
   }
 
   .hero-actions {
@@ -371,679 +341,472 @@ const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
   .btn {
     display: inline-flex;
     align-items: center;
-    min-height: 48px;
+    min-height: 50px;
     padding: 0 22px;
-    border: 1.5px solid var(--color-ink);
-    border-radius: 999px;
+    border-radius: 14px;
+    border: 2px solid var(--color-ink);
     background: var(--paper-2);
     color: var(--color-ink);
-    font-weight: 600;
+    font-weight: 650;
     text-decoration: none;
-    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    box-shadow: 4px 4px 0 var(--color-ink);
+    transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
   }
 
-  .btn:hover {
-    background: var(--color-ink);
-    color: var(--color-paper);
-  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--color-ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--color-ink); }
+  .btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
 
   .btn--primary {
-    background: var(--color-accent);
-    border-color: var(--color-accent);
-    color: var(--color-accent-ink);
+    background: var(--blue-500);
+    color: var(--on-dark);
   }
 
-  .btn--primary:hover {
-    background: var(--color-accent-hover);
-    border-color: var(--color-accent-hover);
-    color: var(--color-accent-ink);
+  .hint {
+    margin-top: var(--space-2xl);
+    font-size: var(--text-small);
+    color: var(--color-muted);
   }
 
-  .btn:focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 3px;
+  /* ---------- 1 Slides ---------- */
+  .slides {
+    position: relative;
+    z-index: 1;
+    height: 400vh;
   }
 
-  .pass {
+  .slides-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 96px;
-    border-radius: 18px;
+    place-items: center;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background-color 600ms var(--ease-out), color 600ms var(--ease-out);
     overflow: hidden;
   }
 
-  .pass-main {
-    padding: var(--space-lg);
+  .slide {
+    grid-area: 1 / 1;
+    width: min(100% - 2 * var(--gutter), 1100px);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
   }
 
-  .pass-airline {
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    color: var(--color-muted);
+  .slide.on {
+    opacity: 1;
+    transform: none;
   }
 
-  .pass-route {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
+  .slide-token {
+    color: inherit;
+    opacity: 0.75;
+  }
+
+  .slide-line {
     margin-top: var(--space-sm);
-  }
-
-  .pass-code {
-    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 1rem + 7vw, 8rem);
     font-weight: 800;
-    font-size: 3.5rem;
-    line-height: 0.9;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
   }
 
-  .pass-sub {
-    font-size: var(--text-small);
-    color: var(--color-muted);
+  .slide-pre {
+    font-weight: 300;
   }
 
-  .pass-plane {
-    flex: 1;
-    height: 2px;
-    background: repeating-linear-gradient(90deg, var(--ink-route) 0 8px, transparent 8px 14px);
-    position: relative;
+  .slide-word {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
   }
 
-  .pass-plane::after {
-    content: '';
+  .slide-dots {
     position: absolute;
-    right: -2px;
-    top: -6px;
-    border: 7px solid transparent;
-    border-left: 12px solid var(--ink-route);
-  }
-
-  .pass-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-sm) var(--space-md);
-    margin-top: var(--space-lg);
-    padding-top: var(--space-md);
-    border-top: 1.5px dashed var(--color-rule-strong);
-  }
-
-  .pass-grid dt,
-  .pp-fields dt {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--color-muted);
-  }
-
-  .pass-grid dd,
-  .pp-fields dd {
-    font-weight: 700;
-  }
-
-  .pass-stub {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-xs);
-    padding: var(--space-lg) var(--space-xs);
-    background: var(--ink-route);
-    color: #fff8ee;
-    border-left: 2px dashed var(--paper-2);
-  }
-
-  .pass-stub .pass-airline {
-    color: #fff8ee;
-  }
-
-  .pass-seat {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 2rem;
-  }
-
-  .barcode {
-    flex: 1;
-    width: 40px;
-    min-height: 90px;
-    background: repeating-linear-gradient(0deg, #fff8ee 0 2px, transparent 2px 4px, #fff8ee 4px 7px, transparent 7px 9px);
-  }
-
-  /* ---------- 01 Postcard ---------- */
-  .postcard {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
-    width: min(100%, 680px);
-    border-radius: 6px;
-    padding: var(--space-xl);
-    gap: var(--space-lg);
-  }
-
-  .postcard-msg h2 {
-    margin-block: var(--space-xs) var(--space-md);
-  }
-
-  .postcard-side {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--space-md);
-    padding-left: var(--space-lg);
-    border-left: 1.5px solid var(--color-rule-strong);
-  }
-
-  .stamp {
-    display: grid;
-    place-items: center;
-    width: 92px;
-    height: 110px;
-    padding: 6px;
-    background: var(--ink-sea);
-    color: #fff8ee;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    line-height: 0.95;
-    text-align: center;
-    text-transform: uppercase;
-    outline: 3px dotted var(--paper-2);
-    outline-offset: -6px;
-    transform: rotate(4deg);
-  }
-
-  .postmark {
-    align-self: center;
-    padding: 10px 14px;
-    border: 2px solid var(--ink-route);
-    border-radius: 50%;
-    color: var(--ink-route);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    transform: rotate(-12deg);
-  }
-
-  .lines {
-    align-self: stretch;
-    display: grid;
-    gap: 18px;
-    margin-top: auto;
-  }
-
-  .lines i {
-    border-bottom: 1px solid var(--color-rule-strong);
-  }
-
-  /* ---------- 02 Luggage tag ---------- */
-  .tag {
-    position: relative;
-    width: min(100%, 460px);
-    padding: var(--space-2xl) var(--space-xl) var(--space-xl);
-    border-radius: 18px 18px 18px 18px;
-    clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
-    background: var(--ink-sun);
-    color: var(--ink-night);
-  }
-
-  .tag .kicker {
-    color: var(--ink-night);
-  }
-
-  .tag-hole {
-    position: absolute;
-    top: 18px;
+    bottom: var(--space-xl);
     left: 50%;
-    width: 22px;
-    height: 22px;
-    margin-left: -11px;
-    border-radius: 50%;
-    background: var(--color-paper);
-    box-shadow: inset 0 0 0 4px rgb(20 33 61 / 0.25);
-  }
-
-  .tag h2 {
-    margin-block: var(--space-xs) var(--space-lg);
-  }
-
-  .tag-note {
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-  }
-
-  .stickers {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-sm) 0 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    transform: translateX(-50%);
   }
 
-  .stickers li {
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--paper-2);
-    color: var(--ink-night);
-    border: 2px solid var(--ink-night);
-    font-weight: 700;
-    transform: rotate(var(--r));
-    box-shadow: 3px 3px 0 var(--ink);
+  .slide-dots li {
+    width: 28px;
+    height: 6px;
+    border-radius: 3px;
+    background: currentColor;
+    opacity: 0.3;
+    transition: opacity 300ms, width 300ms var(--ease-out);
   }
 
-  /* ---------- 03–05 Destinations ---------- */
-  .dest {
+  .slide-dots li.on { opacity: 1; width: 48px; }
+
+  /* ---------- 2–3 Story over the chips ---------- */
+  .story {
     position: relative;
-    width: min(100%, 620px);
+    z-index: 1;
   }
 
-  .dest-code {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: clamp(7rem, 3rem + 16vw, 17rem);
-    line-height: 0.8;
-    color: transparent;
-    -webkit-text-stroke: 2px var(--color-ink);
-    margin-bottom: calc(var(--space-lg) * -1);
+  .world:global(.is-3d) ~ .story {
+    height: 200vh;
+  }
+
+  .story-stick {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: clamp(var(--space-xl), 10vh, var(--space-3xl));
     pointer-events: none;
   }
 
-  .ticket {
-    position: relative;
+  .steps {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 84px;
-    border-radius: 14px;
-    overflow: hidden;
+    max-width: 30rem;
   }
 
-  .ticket:focus-within {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 4px;
+  .step {
+    padding: var(--space-lg);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+    backdrop-filter: blur(6px);
   }
 
-  .ticket-main {
-    padding: var(--space-lg) var(--space-xl) var(--space-lg) var(--space-lg);
-  }
-
-  .ticket-title {
+  .step h2 {
     margin-block: var(--space-xs) var(--space-sm);
-    font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
   }
 
-  .ticket-link {
-    color: inherit;
-    text-decoration: none;
+  .step p:last-child { color: var(--color-muted); }
+
+  .steps { gap: var(--space-md); }
+
+  .world:global(.is-3d) ~ .story .step {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
   }
 
-  .ticket-link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+  .world:global(.is-3d) ~ .story .step:global(.on) {
+    opacity: 1;
+    transform: none;
   }
 
-  .ticket-link:focus-visible {
-    outline: none;
+  .p-tag {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms var(--ease-out);
   }
 
-  .ticket-desc {
+  .p-tag:global(.on) { opacity: 1; }
+
+  /* ---------- 4 Work ---------- */
+  .work {
+    background: var(--color-paper);
+  }
+
+  .head {
+    margin-bottom: var(--space-xl);
+  }
+
+  .head h2 {
+    margin-top: var(--space-xs);
+    font-size: clamp(2.75rem, 1.6rem + 4.4vw, 5.5rem);
+  }
+
+  .head-sub {
+    margin-top: var(--space-xs);
     color: var(--color-muted);
   }
 
-  .ticket-tags {
+  .chips {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .chip-slot:nth-child(2) { margin-top: var(--space-2xl); }
+  .chip-slot:nth-child(3) { margin-top: calc(var(--space-2xl) * 2); }
+
+  .chip {
+    display: block;
+    height: 520px;
+    perspective: 1400px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 16px;
+  }
+
+  .chip:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 6px;
+  }
+
+  .chip-inner {
+    position: relative;
+    display: block;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 700ms cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+
+  .chip:hover .chip-inner,
+  .chip:focus-visible .chip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .chip-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    box-shadow: 0 1px 0 var(--color-rule), 0 24px 44px -26px rgb(0 0 0 / 0.45);
+  }
+
+  .chip-colour {
+    flex: 1;
+    padding: var(--space-lg);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .chip-n {
+    display: block;
+    font-size: clamp(5rem, 3rem + 6vw, 9rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.85;
+  }
+
+  .chip-label {
+    display: grid;
+    gap: var(--space-2xs);
+    padding: var(--space-md) var(--space-lg) var(--space-lg);
+    background: var(--paper-2);
+  }
+
+  .chip-label b { color: var(--color-ink); font-weight: 500; margin-left: 6px; }
+
+  .chip-title {
+    font-size: var(--text-h3);
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .chip-back {
+    transform: rotateY(180deg);
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .chip-back .token { color: inherit; opacity: 0.8; }
+
+  .chip-desc {
+    font-size: var(--text-lead);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .chip-tags { font-size: var(--text-meta); opacity: 0.85; }
+
+  .chip-open {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  /* ---------- 5 Ramp ---------- */
+  .ramp {
+    position: relative;
+    z-index: 1;
+    background: var(--color-paper);
+    padding-top: var(--section-gap);
+  }
+
+  .ramp-head h2 {
+    margin-top: var(--space-xs);
+    margin-bottom: var(--space-xl);
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
+  }
+
+  .bands {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .band {
+    min-height: 18vh;
+    display: flex;
+    align-items: center;
+    padding-block: var(--space-lg);
+  }
+
+  .band-inner {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 8rem 13rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-lg);
+  }
+
+  .band-step { color: inherit; opacity: 0.75; }
+  .band-when { white-space: nowrap; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; }
+  .band-what { font-size: var(--text-lead); font-weight: 500; max-width: 46ch; }
+
+  .b100 { background: var(--blue-100); color: var(--blue-900); }
+  .b300 { background: var(--blue-300); color: var(--blue-900); }
+  .b500 { background: var(--blue-500); color: var(--on-dark); }
+  .b700 { background: var(--blue-700); color: var(--on-dark); }
+  .b900 { background: var(--blue-900); color: var(--on-dark); }
+
+  :global(html.motion-ok) .band {
+    transform: translateX(-102%);
+    transition: transform 900ms var(--ease-out);
+    transition-delay: calc(var(--i) * 110ms);
+  }
+
+  :global(html.motion-ok) .bands:global(.in) .band { transform: none; }
+
+  .ramp { overflow-x: clip; }
+
+  /* ---------- 6 Tokens ---------- */
+  .tokens { background: var(--color-paper); }
+
+  .pots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+  }
+
+  .pot {
+    padding: var(--space-xl);
+    border-radius: 22px;
+    background: var(--t-bg);
+    color: var(--t-ink);
+  }
+
+  .pot-var { color: inherit; opacity: 0.75; }
+
+  .pot-name {
+    margin-top: var(--space-2xs);
+    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .pot-list {
     list-style: none;
     padding: 0;
     margin: var(--space-md) 0 0;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
   }
 
-  .ticket-tags li {
-    padding: 3px 8px;
-    border: 1px solid var(--color-rule-strong);
-    border-radius: 4px;
-  }
-
-  .ticket-stub {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-lg) 0;
-    background: var(--color-ink);
-    color: var(--color-paper);
-    border-left: 2px dashed var(--paper-2);
-  }
-
-  .ticket-code {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.6rem;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
-
-  .ticket-enter {
-    font-weight: 700;
+  .pot-list li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--t-dot);
+    color: var(--on-dark);
     font-size: var(--text-meta);
+    font-weight: 600;
   }
 
-  .ticket:hover .ticket-stub {
-    background: var(--color-accent);
-  }
+  .note { margin-top: var(--space-lg); color: var(--color-muted); }
 
-  /* ---------- 06 Passport ---------- */
-  .scene--wide {
-    justify-content: center;
-  }
-
-  .passport {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--paper-2);
-  }
-
-  .pp-page {
-    padding: var(--space-xl);
-  }
-
-  .pp-id {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--ink-sky) 22%, var(--paper-2)), var(--paper-2));
-    border-right: 1.5px solid var(--color-rule-strong);
-  }
-
-  .pp-id h2 {
-    margin-block: var(--space-xs) var(--space-lg);
-  }
-
-  .pp-fields {
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .pp-stamps {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-lg);
-    align-content: center;
-  }
-
-  .pp-stamp {
-    padding: var(--space-md);
-    border: 3px double var(--ink);
-    border-radius: 14px;
-    color: color-mix(in srgb, var(--ink) 80%, var(--color-ink));
-    transform: rotate(var(--r));
-  }
-
-  .pp-stamp-title {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.5rem;
-    line-height: 1;
-    text-transform: uppercase;
-  }
-
-  .pp-stamp-items {
-    margin-top: var(--space-xs);
-    font-size: var(--text-meta);
-    color: var(--color-ink);
-  }
-
-  :global(html.motion-ok) .pp-stamp {
-    opacity: 0;
-    transform: rotate(var(--r)) scale(1.6);
-  }
-
-  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp {
-    opacity: 1;
-    transform: rotate(var(--r)) scale(1);
-    transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1), opacity 120ms linear;
-  }
-
-  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp:nth-child(2) { transition-delay: 250ms; }
-  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp:nth-child(3) { transition-delay: 500ms; }
-  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp:nth-child(4) { transition-delay: 750ms; }
-
-  /* ---------- 07 Changing trains ---------- */
-  .trains {
-    width: min(100%, 560px);
-    padding: var(--space-xl);
-    border-radius: 14px;
-  }
-
-  .trains h2 {
-    margin-block: var(--space-xs) var(--space-lg);
-  }
-
-  .stubs {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-xs);
-  }
-
-  .stub {
-    padding: var(--space-md) var(--space-sm);
-    border-radius: 8px;
-    background: var(--ink);
-    color: var(--ink-night);
-    position: relative;
-  }
-
-  .stub:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    right: -9px;
+  /* ---------- Rail ---------- */
+  .rail {
+    position: fixed;
+    right: 14px;
     top: 50%;
-    z-index: 1;
-    border: 6px solid transparent;
-    border-left: 8px solid var(--color-ink);
+    z-index: 200;
     transform: translateY(-50%);
   }
 
-  .stub-stage {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+  .rail ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+
+  .rail a {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--c);
+    box-shadow: 0 0 0 2px var(--paper-2);
+    transition: transform var(--dur-short) var(--ease-out);
   }
 
-  .stub-tool {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.9rem;
-    text-transform: uppercase;
-    line-height: 1;
-    margin-top: var(--space-2xs);
-  }
+  .rail a.on { transform: scale(1.45) translateX(-3px); }
+  .rail a:hover { transform: scale(1.3); }
+  .rail a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
-  .trains-note {
-    margin-top: var(--space-lg);
-    color: var(--color-muted);
-  }
-
-  .trains-note a {
-    color: var(--color-accent);
-    font-weight: 600;
-  }
-
-  /* ---------- Route bar ---------- */
-  .route-bar {
-    position: fixed;
-    left: 50%;
-    bottom: 16px;
-    z-index: 200;
-    transform: translateX(-50%);
-    max-width: calc(100vw - 24px);
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--paper-2) 92%, transparent);
-    box-shadow: 0 10px 30px -14px rgb(20 33 61 / 0.5), 0 0 0 1px var(--color-rule-strong);
-    backdrop-filter: blur(6px);
-  }
-
-  .route-bar ol {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
-  }
-
-  .route-bar li {
-    display: flex;
-    align-items: center;
-  }
-
-  .route-bar li + li::before {
-    content: '';
-    display: inline-block;
-    width: 14px;
-    height: 2px;
-    margin-inline: 2px;
-    vertical-align: middle;
-    background: repeating-linear-gradient(90deg, var(--color-rule-strong) 0 3px, transparent 3px 6px);
-  }
-
-  .route-bar a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 32px;
-    padding: 0 6px;
-    border-radius: 999px;
-    color: var(--color-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .rb-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-  }
-
-  .route-bar a.past {
-    color: var(--color-ink);
-  }
-
-  .route-bar a.past .rb-dot {
+  .rail-label {
+    position: absolute;
+    right: 26px;
+    top: 50%;
+    padding: 2px 8px;
+    border-radius: 6px;
     background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.72rem;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-short);
   }
 
-  .route-bar a.on {
-    background: var(--color-accent);
-    color: var(--color-accent-ink);
-  }
-
-  .route-bar a.on .rb-dot {
-    background: var(--color-accent-ink);
-    border-color: var(--color-accent-ink);
-  }
-
-  .route-bar a:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .rb-label {
-    display: none;
-  }
-
-  .route-bar a.on .rb-label {
-    display: inline;
-  }
-
-  @media (min-width: 72rem) {
-    .rb-label {
-      display: inline;
-    }
-  }
+  .rail a:hover .rail-label,
+  .rail a:focus-visible .rail-label { opacity: 1; }
 
   /* ---------- Small screens ---------- */
-  @media (max-width: 56rem) {
-    .scene {
-      align-items: flex-end;
-      padding-top: 30vh;
-    }
-
-    .scene--hero {
-      align-items: center;
-      padding-top: calc(var(--nav-height) + var(--space-lg));
-    }
-
-    .scene--hero .scene-inner {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .scene-inner--right {
-      justify-content: flex-start;
-    }
-
-    .postcard,
-    .passport {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .postcard {
-      padding: var(--space-lg);
-    }
-
-    .postcard-side {
-      flex-direction: row;
-      align-items: center;
-      padding: var(--space-md) 0 0;
-      border-left: 0;
-      border-top: 1.5px solid var(--color-rule-strong);
-    }
-
-    .lines {
-      display: none;
-    }
-
-    .pp-id {
-      border-right: 0;
-      border-bottom: 1.5px solid var(--color-rule-strong);
-    }
-
-    .pp-page {
-      padding: var(--space-lg);
-    }
-
-    .scene--wide {
-      padding-top: calc(var(--nav-height) + var(--space-lg));
-    }
+  @media (max-width: 64rem) {
+    .chips { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+    .chip-slot:nth-child(n) { margin-top: 0; }
+    .chip { height: 440px; }
   }
 
-  @media (max-width: 30rem) {
-    .dest-code {
-      font-size: 6rem;
-      margin-bottom: -10px;
-    }
-
-    .pp-stamps,
-    .stubs {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .stub:not(:last-child)::after {
-      display: none;
-    }
-
-    .pass {
-      grid-template-columns: minmax(0, 1fr) 72px;
-    }
-
-    .pass-code {
-      font-size: 2.6rem;
-    }
+  @media (max-width: 40rem) {
+    .pots { grid-template-columns: minmax(0, 1fr); }
+    .band-inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+    .rail { right: 6px; }
+    .rail a { width: 12px; height: 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pass, .postcard, .tag, .ticket, .passport, .trains { transition: none; }
+    .chip-inner, .slides-stage, .slide { transition: none; }
   }
 </style>

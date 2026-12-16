@@ -61,11 +61,9 @@ h4 {
 
 h1,
 h2 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.004em;
-  line-height: 0.94;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
 }
 
 h1 { max-width: 20ch; }

@@ -10,7 +10,7 @@ const resumeHref = contact.resume ?? '/about#resume';
 
 <header class="site-header" id="top">
   <nav class="container nav" aria-label="Primary">
-    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}>{profile.name}</a>
+    <a class="wordmark" href="/" aria-label={`${profile.name}, home`}><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{profile.name}</a>
     <ul class="nav-links" role="list">
       <li><a href="/#work" aria-current={isWork ? 'page' : undefined}>Work</a></li>
       <li><a href="/about" aria-current={isAbout ? 'page' : undefined}>About</a></li>
@@ -61,11 +61,12 @@ const resumeHref = contact.resume ?? '/about#resume';
   }
 
   .wordmark {
-    font-family: var(--font-display);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 800;
-    font-size: 1.5rem;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
     text-decoration: none;
     padding-block: var(--space-sm);
     white-space: nowrap;
@@ -74,6 +75,18 @@ const resumeHref = contact.resume ?? '/about#resume';
   .wordmark:hover {
     color: var(--color-ink);
   }
+
+  .mark {
+    display: grid;
+    grid-template-columns: repeat(2, 9px);
+    gap: 2px;
+  }
+
+  .mark i { height: 9px; border-radius: 2px; }
+  .mark i:nth-child(1) { background: var(--blue-500); }
+  .mark i:nth-child(2) { background: var(--amber-400); }
+  .mark i:nth-child(3) { background: var(--teal-600); }
+  .mark i:nth-child(4) { background: var(--red-500); }
 
   .nav-links {
     display: flex;

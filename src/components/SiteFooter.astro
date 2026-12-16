@@ -1,27 +1,71 @@
 ---
-import DepartureBoard from './DepartureBoard.astro';
+import Fill from './Fill.astro';
 import { contact, placeholders, profile } from '../content/site';
 const year = new Date().getFullYear();
-const rows = [
-  { label: 'Email', value: contact.email ?? placeholders.email, href: contact.email ? `mailto:${contact.email}` : undefined, status: contact.email ? 'Boarding' : 'Delayed' },
-  { label: 'LinkedIn', value: contact.linkedin ? contact.linkedin.replace(/^https?:\/\/(www\.)?/, '') : placeholders.linkedin, href: contact.linkedin ?? undefined, status: contact.linkedin ? 'Boarding' : 'Delayed' },
-  { label: 'Based in', value: 'Bangalore, hybrid', status: 'On time' },
+const swatches = [
+  { name: 'blue 500', hex: '#315EFB', ink: '#FDFDFB' },
+  { name: 'teal 600', hex: '#0B8A81', ink: '#FDFDFB' },
+  { name: 'green 500', hex: '#2C9A59', ink: '#FDFDFB' },
+  { name: 'amber 400', hex: '#F3AC2C', ink: '#2A1C03' },
+  { name: 'red 500', hex: '#E0493C', ink: '#FDFDFB' },
+  { name: 'violet 500', hex: '#7650DC', ink: '#FDFDFB' },
+  { name: 'neutral 900', hex: '#232321', ink: '#FDFDFB' },
 ];
 ---
 
-<footer class="site-footer" id="contact">
+<footer class="site-footer" id="contact" data-picker style={`--pick:${swatches[0].hex}; --pick-ink:${swatches[0].ink}`}>
   <div class="container footer-inner">
-    <p class="footer-kicker">Next destination</p>
-    <h2 class="footer-head">Your product. Let’s plan the route.</h2>
-    <DepartureBoard rows={rows} caption="Departures, Anmol Raj, product design" />
+    <p class="footer-token" data-pick-name>primary / {swatches[0].name} / {swatches[0].hex}</p>
+    <h2 class="footer-head">Pick a colour for your next product.</h2>
+    <fieldset class="picker">
+      <legend class="visually-hidden">Footer colour</legend>
+      {swatches.map((s, i) => (
+        <label class="pick" style={`--c:${s.hex}`}>
+          <input type="radio" name="pick" value={s.hex} data-ink={s.ink} data-name={s.name} checked={i === 0} />
+          <span class="visually-hidden">{s.name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <p class="footer-sub">Then let’s talk about the rest of it.</p>
+
+    <dl class="footer-contact">
+      <div>
+        <dt>Email</dt>
+        <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Fill text={placeholders.email} />}</dd>
+      </div>
+      <div>
+        <dt>LinkedIn</dt>
+        <dd>
+          {contact.linkedin ? (
+            <a href={contact.linkedin} rel="me noopener" target="_blank">{contact.linkedin.replace(/^https?:\/\/(www\.)?/, '')}<span class="visually-hidden"> (opens in a new tab)</span></a>
+          ) : (
+            <Fill text={placeholders.linkedin} />
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>Based in</dt>
+        <dd>{profile.location}</dd>
+      </div>
+    </dl>
+
     <div class="footer-base">
       <p>© <span data-year>{year}</span> {profile.name}</p>
-      <a href="#top" class="back-top">Back to the start</a>
+      <a href="#top" class="back-top">Back to top</a>
     </div>
   </div>
 </footer>
 
-<script is:inline>
+<script>
+  const f = document.querySelector<HTMLElement>('[data-picker]');
+  const label = f?.querySelector<HTMLElement>('[data-pick-name]');
+  f?.querySelectorAll<HTMLInputElement>('input[name=pick]').forEach((r) =>
+    r.addEventListener('change', () => {
+      f.style.setProperty('--pick', r.value);
+      f.style.setProperty('--pick-ink', r.dataset.ink ?? '#fff');
+      if (label) label.textContent = `primary / ${r.dataset.name} / ${r.value}`;
+    }),
+  );
   document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
 </script>
 
@@ -29,43 +73,126 @@ const rows = [
   .site-footer {
     position: relative;
     z-index: 2;
-    background: var(--ink-night);
-    color: #f3ecdf;
+    background: var(--pick);
+    color: var(--pick-ink);
     padding-block: var(--section-gap) var(--space-xl);
+    transition: background-color 600ms var(--ease-out), color 600ms var(--ease-out);
   }
 
-  .footer-kicker {
+  .footer-token {
     font-family: var(--font-mono);
     font-size: var(--text-small);
-    color: var(--ink-sun);
+    opacity: 0.85;
   }
 
   .footer-head {
-    margin-block: var(--space-sm) var(--space-xl);
-    font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem);
-    max-width: 14ch;
-    color: #f3ecdf;
+    margin-top: var(--space-sm);
+    font-size: clamp(2.75rem, 1.4rem + 5.6vw, 7rem);
+    max-width: 13ch;
+    color: inherit;
+  }
+
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: var(--space-xl) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pick {
+    position: relative;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: var(--c);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--pick-ink) 60%, transparent);
+    cursor: pointer;
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+
+  .pick:hover {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+
+  .pick input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .pick:has(input:checked) {
+    transform: translateY(-8px);
+    box-shadow: 0 0 0 3px var(--pick-ink), 0 12px 20px -10px rgb(0 0 0 / 0.5);
+  }
+
+  .pick:has(input:focus-visible) {
+    outline: 3px solid var(--pick-ink);
+    outline-offset: 4px;
+  }
+
+  .footer-sub {
+    margin-top: var(--space-lg);
+    font-size: var(--text-lead);
+  }
+
+  .footer-contact {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid color-mix(in srgb, var(--pick-ink) 35%, transparent);
+  }
+
+  .footer-contact dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    opacity: 0.8;
+  }
+
+  .footer-contact dd {
+    margin-top: var(--space-2xs);
+    font-size: var(--text-lead);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-contact a,
+  .back-top {
+    color: inherit;
+  }
+
+  .site-footer :global(.fill) {
+    background: transparent;
+    color: inherit;
+    border-color: currentColor;
+  }
+
+  .site-footer :focus-visible {
+    outline-color: var(--pick-ink);
   }
 
   .footer-base {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--space-md);
-    margin-top: var(--space-2xl);
+    margin-top: var(--space-3xl);
     font-size: var(--text-meta);
-    color: #b9bccb;
   }
 
   .back-top {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: #f3ecdf;
   }
 
-  .back-top:focus-visible {
-    outline: 2px solid var(--ink-sun);
-    outline-offset: 2px;
+  @media (max-width: 48rem) {
+    .footer-contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
