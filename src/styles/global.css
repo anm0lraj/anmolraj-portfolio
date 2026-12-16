@@ -42,7 +42,6 @@ body {
   font-weight: var(--weight-regular);
   line-height: 1.6;
   font-synthesis: none;
-  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -60,8 +59,17 @@ h4 {
   min-width: 0;
 }
 
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.004em;
+  line-height: 0.94;
+}
+
 h1 { max-width: 20ch; }
-h2 { font-size: var(--text-h2); max-width: 30ch; }
+h2 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem); max-width: 30ch; }
 h3 { font-size: var(--text-h3); line-height: 1.25; letter-spacing: -0.012em; max-width: 40ch; }
 
 p,

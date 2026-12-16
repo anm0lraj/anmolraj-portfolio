@@ -1,42 +1,22 @@
 ---
-import Fill from './Fill.astro';
+import DepartureBoard from './DepartureBoard.astro';
 import { contact, placeholders, profile } from '../content/site';
 const year = new Date().getFullYear();
+const rows = [
+  { label: 'Email', value: contact.email ?? placeholders.email, href: contact.email ? `mailto:${contact.email}` : undefined, status: contact.email ? 'Boarding' : 'Delayed' },
+  { label: 'LinkedIn', value: contact.linkedin ? contact.linkedin.replace(/^https?:\/\/(www\.)?/, '') : placeholders.linkedin, href: contact.linkedin ?? undefined, status: contact.linkedin ? 'Boarding' : 'Delayed' },
+  { label: 'Based in', value: 'Bangalore, hybrid', status: 'On time' },
+];
 ---
 
 <footer class="site-footer" id="contact">
   <div class="container footer-inner">
-    <h2 class="footer-head">Have a product challenge in mind? Let’s talk.</h2>
-
-    <dl class="footer-contact">
-      <div>
-        <dt>Email</dt>
-        <dd>
-          {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <Fill text={placeholders.email} />}
-        </dd>
-      </div>
-      <div>
-        <dt>LinkedIn</dt>
-        <dd>
-          {contact.linkedin ? (
-            <a href={contact.linkedin} rel="me noopener" target="_blank">
-              {contact.linkedin.replace(/^https?:\/\/(www\.)?/, '')}
-              <span class="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          ) : (
-            <Fill text={placeholders.linkedin} />
-          )}
-        </dd>
-      </div>
-      <div>
-        <dt>Based in</dt>
-        <dd>{profile.location}</dd>
-      </div>
-    </dl>
-
+    <p class="footer-kicker">Next destination</p>
+    <h2 class="footer-head">Your product. Let’s plan the route.</h2>
+    <DepartureBoard rows={rows} caption="Departures, Anmol Raj, product design" />
     <div class="footer-base">
       <p>© <span data-year>{year}</span> {profile.name}</p>
-      <a href="#top" class="back-top">Back to top</a>
+      <a href="#top" class="back-top">Back to the start</a>
     </div>
   </div>
 </footer>
@@ -47,61 +27,24 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    background: var(--color-dark);
-    color: var(--color-dark-ink);
+    position: relative;
+    z-index: 2;
+    background: var(--ink-night);
+    color: #f3ecdf;
     padding-block: var(--section-gap) var(--space-xl);
-    margin-top: var(--section-gap);
+  }
+
+  .footer-kicker {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--ink-sun);
   }
 
   .footer-head {
-    font-size: var(--text-title);
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    max-width: 16ch;
-  }
-
-  .footer-contact {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-lg);
-    margin-top: var(--space-2xl);
-    padding-top: var(--space-lg);
-    border-top: 1px solid var(--color-dark-rule);
-  }
-
-  .footer-contact dt {
-    font-size: var(--text-meta);
-    color: var(--color-dark-muted);
-    margin-bottom: var(--space-2xs);
-  }
-
-  .footer-contact dd {
-    font-size: var(--text-lead);
-    font-weight: var(--weight-medium);
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .footer-contact a,
-  .footer-base a {
-    color: var(--color-dark-ink);
-    text-decoration-color: var(--color-dark-rule);
-  }
-
-  .footer-contact a:hover,
-  .footer-base a:hover {
-    color: var(--color-dark-accent);
-    text-decoration-color: currentColor;
-  }
-
-  .site-footer :global(.fill) {
-    background: transparent;
-    color: var(--color-dark-muted);
-    border-color: var(--color-dark-muted);
-  }
-
-  .site-footer :focus-visible {
-    outline-color: var(--color-dark-accent);
+    margin-block: var(--space-sm) var(--space-xl);
+    font-size: clamp(3rem, 1.6rem + 6vw, 7.5rem);
+    max-width: 14ch;
+    color: #f3ecdf;
   }
 
   .footer-base {
@@ -109,20 +52,20 @@ const year = new Date().getFullYear();
     justify-content: space-between;
     align-items: center;
     gap: var(--space-md);
-    margin-top: var(--space-3xl);
+    margin-top: var(--space-2xl);
     font-size: var(--text-meta);
-    color: var(--color-dark-muted);
+    color: #b9bccb;
   }
 
   .back-top {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    color: #f3ecdf;
   }
 
-  @media (max-width: 48rem) {
-    .footer-contact {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .back-top:focus-visible {
+    outline: 2px solid var(--ink-sun);
+    outline-offset: 2px;
   }
 </style>

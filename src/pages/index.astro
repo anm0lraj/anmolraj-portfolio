@@ -1,189 +1,1049 @@
 ---
+/**
+ * Home, as one trip. A single 3D map stays behind every scene; each scene is a
+ * stop on the route, and each stop holds its content in a travel object:
+ * a boarding pass, a postcard, a luggage tag, tickets, a passport, train stubs.
+ * The departure board (contact) lives in the footer.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import Scene3D from '../components/Scene3D.astro';
-import Journey from '../components/Journey.astro';
 import { projects } from '../content/projects';
-import { capabilities, experience, profile } from '../content/site';
+import { about, capabilities, experience, hero, profile } from '../content/site';
+
+const codes: Record<string, string> = { 'srp-modernization': 'SRP', 'rxd-design-system': 'RXD', 'ai-assisted-erp': 'ERP' };
+const inks = ['var(--ink-route)', 'var(--ink-sea)', 'var(--ink-sun)', 'var(--ink-sky)'];
+const stops = ['Departure', 'Intern', 'Full time', 'SRP', 'RXD', 'AI-ERP', 'Passport', 'Changing trains'];
+const domains = ['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation'];
 ---
 
 <BaseLayout
   title={profile.name}
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
-  <Scene3D />
+  <div class="world" data-world>
+    <canvas class="world-canvas" data-world-canvas aria-hidden="true"></canvas>
+  </div>
 
-  <section id="work" class="work container" aria-labelledby="work-title">
-    <header class="section-head" data-reveal>
-      <h2 id="work-title">Selected work</h2>
-      <p class="muted">Three projects, one thread: turning complexity into structure people can rely on.</p>
-    </header>
-    <div class="work-list">
-      {projects.map((project, i) => (
-        <div data-reveal>
-          <ProjectCard project={project} flip={i % 2 === 1} />
+  <!-- 00 Departure -->
+  <section class="scene scene--hero" data-stop="0" data-side="left" id="departure" aria-labelledby="hero-title">
+    <div class="container scene-inner">
+      <div class="hero-copy">
+        <p class="kicker" data-hero-line>Now boarding: product design, enterprise UX</p>
+        <h1 id="hero-title" class="hero-name" data-name>
+          {profile.name.split('').map((ch, i) => (
+            <span class="ch" style={`--i:${i}`}>{ch === ' ' ? ' ' : ch}</span>
+          ))}
+          <span class="visually-hidden">, {hero.headline}</span>
+        </h1>
+        <p class="hero-line" aria-hidden="true" data-hero-line>
+          Designing{' '}
+          <span class="swap" data-swap>
+            {hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}
+          </span>
+          <br />into clear, scalable experiences.
+        </p>
+        <div class="hero-actions" data-hero-line>
+          <a class="btn btn--primary" href="#stop-1">Start the journey</a>
+          <a class="btn" href="/about">About me</a>
         </div>
-      ))}
-    </div>
-  </section>
-
-  <Journey />
-
-  <section class="experience" aria-labelledby="experience-title">
-    <div class="container experience-grid" data-reveal>
-      <div data-reveal-child>
-        <h2 id="experience-title">{experience.company}</h2>
-        <p class="experience-meta">{experience.duration}, {profile.location}</p>
       </div>
-      <ul class="rule-list experience-list" role="list">
-        {experience.points.map((point) => <li data-reveal-child>{point}</li>)}
-      </ul>
+
+      <article class="pass" aria-label="Boarding pass" data-hero-line data-tilt>
+        <div class="pass-main">
+          <p class="pass-airline">Boarding pass</p>
+          <div class="pass-route">
+            <div><p class="pass-code">CSE</p><p class="pass-sub">{profile.education.school}</p></div>
+            <span class="pass-plane" aria-hidden="true"></span>
+            <div><p class="pass-code">UX</p><p class="pass-sub">Product design</p></div>
+          </div>
+          <dl class="pass-grid">
+            <div><dt>Passenger</dt><dd>{profile.name}</dd></div>
+            <div><dt>Flight</dt><dd>AR 2024</dd></div>
+            <div><dt>Gate</dt><dd>Ramco</dd></div>
+            <div><dt>Flying</dt><dd>{experience.duration}</dd></div>
+          </dl>
+        </div>
+        <div class="pass-stub" aria-hidden="true">
+          <p class="pass-airline">Seat</p>
+          <p class="pass-seat">UX1</p>
+          <span class="barcode"></span>
+        </div>
+      </article>
     </div>
   </section>
 
-  <section class="capabilities container" aria-labelledby="capabilities-title">
-    <header class="section-head" data-reveal>
-      <h2 id="capabilities-title">What I bring to a team</h2>
-    </header>
-    <div class="cap-grid" data-reveal>
-      {capabilities.map((cap) => (
-        <div class="cap" data-reveal-child>
-          <h3 class="cap-title">{cap.group}</h3>
-          <ul role="list">
-            {cap.items.map((item) => <li>{item}</li>)}
-          </ul>
+  <!-- 01 Intern -->
+  <section class="scene" data-stop="1" data-side="left" id="stop-1" aria-labelledby="s1-title">
+    <div class="container scene-inner">
+      <article class="postcard" data-reveal data-tilt>
+        <div class="postcard-msg">
+          <p class="kicker">Stop 01, March 2024</p>
+          <h2 id="s1-title">Greetings from Ramco Systems</h2>
+          <p>Started as a UX design intern, straight into enterprise software: dense records, long workflows and actions with real consequences.</p>
         </div>
-      ))}
+        <div class="postcard-side" aria-hidden="true">
+          <span class="stamp">Mar<br />2024</span>
+          <span class="postmark">Intern</span>
+          <span class="lines"><i></i><i></i><i></i></span>
+        </div>
+      </article>
     </div>
-    <p class="cap-note muted">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
   </section>
+
+  <!-- 02 Full time -->
+  <section class="scene" data-stop="2" data-side="right" id="stop-2" aria-labelledby="s2-title">
+    <div class="container scene-inner scene-inner--right">
+      <article class="tag" data-reveal data-tilt>
+        <span class="tag-hole" aria-hidden="true"></span>
+        <p class="kicker">Stop 02, July 2024</p>
+        <h2 id="s2-title">Full time, {experience.role}</h2>
+        <p class="tag-note">Checked through to:</p>
+        <ul class="stickers" role="list">
+          {domains.map((d, i) => <li style={`--ink:${inks[i % inks.length]}; --r:${(i % 2 ? 1 : -1) * (2 + i)}deg`}>{d}</li>)}
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03–05 Destinations -->
+  <div id="work">
+    {projects.map((p, i) => (
+      <section class="scene scene--dest" data-stop={3 + i} data-side={i % 2 ? 'right' : 'left'} id={`dest-${p.slug}`} aria-labelledby={`dest-${p.slug}-title`}>
+        <div class:list={['container', 'scene-inner', { 'scene-inner--right': i % 2 === 1 }]}>
+          <div class="dest" data-reveal>
+            <p class="dest-code" aria-hidden="true">{codes[p.slug]}</p>
+            <article class="ticket" data-tilt>
+              <div class="ticket-main">
+                <p class="kicker">Destination {p.number}{p.status ? `, ${p.status.label.toLowerCase()}` : ''}</p>
+                <h2 class="ticket-title" id={`dest-${p.slug}-title`}>
+                  <a href={`/work/${p.slug}`} class="ticket-link">{p.title}</a>
+                </h2>
+                <p class="ticket-desc">{p.cardDescription}</p>
+                <ul class="ticket-tags" role="list">{p.tags.map((t) => <li>{t}</li>)}</ul>
+              </div>
+              <div class="ticket-stub" aria-hidden="true">
+                <p class="ticket-code">{codes[p.slug]}</p>
+                <p class="ticket-enter">Enter</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <!-- 06 Passport -->
+  <section class="scene scene--wide" data-stop="6" data-side="center" id="passport" aria-labelledby="pp-title">
+    <div class="container">
+      <div class="passport" data-reveal>
+        <div class="pp-page pp-id">
+          <p class="kicker">Passport</p>
+          <h2 id="pp-title">What I carry on every trip</h2>
+          <dl class="pp-fields">
+            <div><dt>Name</dt><dd>{profile.name}</dd></div>
+            <div><dt>Trained as</dt><dd>{profile.education.degree}</dd></div>
+            <div><dt>Works as</dt><dd>{profile.experienceRole}</dd></div>
+            <div><dt>Based in</dt><dd>{profile.location}</dd></div>
+          </dl>
+        </div>
+        <div class="pp-page pp-stamps">
+          {capabilities.map((c, i) => (
+            <div class="pp-stamp" style={`--ink:${inks[i]}; --r:${[-6, 4, -3, 7][i]}deg`} data-stamp>
+              <p class="pp-stamp-title">{c.group}</p>
+              <p class="pp-stamp-items">{c.items.join(', ')}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 Changing trains -->
+  <section class="scene" data-stop="7" data-side="right" id="trains" aria-labelledby="tr-title">
+    <div class="container scene-inner scene-inner--right">
+      <div class="trains" data-reveal>
+        <p class="kicker">Changing trains</p>
+        <h2 id="tr-title">How I design now</h2>
+        <ol class="stubs" role="list">
+          {about.toolShift.map((t, i) => (
+            <li class="stub" style={`--ink:${inks[i]}`}>
+              <p class="stub-stage">{t.stage}</p>
+              <p class="stub-tool">{t.tool}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="trains-note">The tools changed. The judgement stays with me. <a href="/about">Read more about me</a></p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="route-bar" aria-label="Stops on this page" data-route-bar>
+    <ol role="list">
+      {stops.map((s, i) => (
+        <li><a href={['#departure', '#stop-1', '#stop-2', ...projects.map((p) => `#dest-${p.slug}`), '#passport', '#trains'][i]} data-route-stop={i}><span class="rb-dot" aria-hidden="true"></span><span class="rb-label">{s}</span></a></li>
+      ))}
+    </ol>
+  </nav>
 </BaseLayout>
 
+<script>
+  import { initWorld } from '../scripts/scene3d';
+  const ok = document.documentElement.classList.contains('motion-ok');
+  if (ok) {
+    const go = () => initWorld();
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  }
+
+  // Route bar: mark the stop in view
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-route-stop]')];
+  const scenes = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = Number((e.target as HTMLElement).dataset.stop);
+      links.forEach((l, k) => {
+        l.classList.toggle('on', k === i);
+        l.classList.toggle('past', k < i);
+        if (k === i) l.setAttribute('aria-current', 'step');
+        else l.removeAttribute('aria-current');
+      });
+    });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  scenes.forEach((s) => io.observe(s));
+
+  // Travel objects tilt toward the pointer
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fine && !still) {
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--rx', `${(-((e.clientY - r.top) / r.height - 0.5) * 8).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2)}deg`);
+      });
+      el.addEventListener('pointerleave', () => {
+        el.style.setProperty('--rx', '0deg');
+        el.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
+  // Passport stamps thump down when the passport opens
+  if (!still) {
+    const pp = document.querySelector('.passport');
+    if (pp) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { pp.classList.add('stamped'); o.disconnect(); } }, { threshold: 0.35 }).observe(pp);
+  }
+</script>
+
 <style>
-  .section-head {
+  /* ---------- World ---------- */
+  .world {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--color-rule) 1px, transparent 1px) 0 0 / 56px 56px,
+      linear-gradient(90deg, var(--color-rule) 1px, transparent 1px) 0 0 / 56px 56px,
+      var(--color-paper);
+  }
+
+  .world-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  :global(main) {
+    position: relative;
+  }
+
+  .scene {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-block: calc(var(--nav-height) + var(--space-xl)) calc(var(--space-3xl) + 24px);
+  }
+
+  .scene-inner {
+    width: 100%;
+    display: flex;
+  }
+
+  .scene-inner--right {
+    justify-content: flex-end;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--color-accent);
+  }
+
+  /* shared object surface */
+  .pass,
+  .postcard,
+  .tag,
+  .ticket,
+  .passport,
+  .trains {
+    --rx: 0deg;
+    --ry: 0deg;
+    background: var(--paper-2);
+    color: var(--color-ink);
+    box-shadow: 0 1px 0 var(--color-rule-strong), 0 28px 50px -28px rgb(20 33 61 / 0.45);
+    transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 400ms var(--ease-out);
+  }
+
+  /* ---------- 00 Departure ---------- */
+  .scene--hero .scene-inner {
     display: grid;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-xl);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: var(--space-xl);
   }
 
-  .section-head p {
-    max-width: 52ch;
+  .hero-copy {
+    position: relative;
   }
 
-  /* Work */
-  .work {
-    padding-top: var(--section-gap);
+  .hero-copy::before {
+    content: '';
+    position: absolute;
+    inset: -60px -80px;
+    z-index: -1;
+    background: radial-gradient(ellipse at 40% 50%, color-mix(in srgb, var(--color-paper) 88%, transparent) 35%, transparent 70%);
+    pointer-events: none;
   }
 
-  .work-list > div:last-child :global(.card) {
-    border-bottom: 1px solid var(--color-rule);
-  }
-
-  /* Experience */
-  .experience {
-    margin-top: var(--section-gap);
-    padding-block: var(--space-3xl);
-    background: var(--color-surface);
-  }
-
-  .experience-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-
-  .experience-meta {
-    margin-top: var(--space-sm);
-    font-weight: var(--weight-medium);
-  }
-
-  .timeline {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-lg) 0 0;
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .timeline li {
-    display: grid;
-    padding-left: var(--space-md);
-    border-left: 2px solid var(--color-rule-strong);
-    font-size: var(--text-meta);
-  }
-
-  .timeline li:first-child {
-    border-left-color: var(--color-accent);
-  }
-
-  .tl-role {
-    font-weight: var(--weight-medium);
-  }
-
-  .experience-list {
+  .hero-name {
     max-width: none;
-    font-size: var(--text-lead);
+    margin-top: var(--space-sm);
+    font-size: clamp(4rem, 1rem + 8.4vw, 9.5rem);
+    line-height: 0.82;
+    white-space: nowrap;
+    overflow: hidden;
+    padding-bottom: 0.04em;
   }
 
-  .experience-list li {
-    border-top-color: var(--color-rule-strong);
+  .ch {
+    display: inline-block;
   }
 
-  .experience-list li:last-child {
-    border-bottom-color: var(--color-rule-strong);
-  }
-
-  /* Capabilities */
-  .capabilities {
-    padding-top: var(--section-gap);
-  }
-
-  .cap-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-lg);
-  }
-
-  .cap {
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--color-ink);
-  }
-
-  .cap-title {
-    font-size: var(--text-body);
-    letter-spacing: -0.01em;
-  }
-
-  .cap ul {
-    list-style: none;
-    padding: 0;
+  .hero-line {
     margin-top: var(--space-md);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.25;
+    max-width: 26ch;
+  }
+
+  .swap {
+    display: inline-grid;
+    vertical-align: bottom;
+    color: var(--color-accent);
+  }
+
+  .swap-word {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(0.4em);
+    transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out);
+  }
+
+  .swap-word.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--color-ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  }
+
+  .btn:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .btn--primary {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .btn--primary:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    color: var(--color-accent-ink);
+  }
+
+  .btn:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .pass {
     display: grid;
-    gap: var(--space-xs);
+    grid-template-columns: minmax(0, 1fr) 96px;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .pass-main {
+    padding: var(--space-lg);
+  }
+
+  .pass-airline {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
     color: var(--color-muted);
   }
 
-  .cap-note {
-    margin-top: var(--space-xl);
+  .pass-route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+
+  .pass-code {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 3.5rem;
+    line-height: 0.9;
+  }
+
+  .pass-sub {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+
+  .pass-plane {
+    flex: 1;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--ink-route) 0 8px, transparent 8px 14px);
+    position: relative;
+  }
+
+  .pass-plane::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    top: -6px;
+    border: 7px solid transparent;
+    border-left: 12px solid var(--ink-route);
+  }
+
+  .pass-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm) var(--space-md);
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: 1.5px dashed var(--color-rule-strong);
+  }
+
+  .pass-grid dt,
+  .pp-fields dt {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--color-muted);
+  }
+
+  .pass-grid dd,
+  .pp-fields dd {
+    font-weight: 700;
+  }
+
+  .pass-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-lg) var(--space-xs);
+    background: var(--ink-route);
+    color: #fff8ee;
+    border-left: 2px dashed var(--paper-2);
+  }
+
+  .pass-stub .pass-airline {
+    color: #fff8ee;
+  }
+
+  .pass-seat {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2rem;
+  }
+
+  .barcode {
+    flex: 1;
+    width: 40px;
+    min-height: 90px;
+    background: repeating-linear-gradient(0deg, #fff8ee 0 2px, transparent 2px 4px, #fff8ee 4px 7px, transparent 7px 9px);
+  }
+
+  /* ---------- 01 Postcard ---------- */
+  .postcard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    width: min(100%, 680px);
+    border-radius: 6px;
+    padding: var(--space-xl);
+    gap: var(--space-lg);
+  }
+
+  .postcard-msg h2 {
+    margin-block: var(--space-xs) var(--space-md);
+  }
+
+  .postcard-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-md);
+    padding-left: var(--space-lg);
+    border-left: 1.5px solid var(--color-rule-strong);
+  }
+
+  .stamp {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 110px;
+    padding: 6px;
+    background: var(--ink-sea);
+    color: #fff8ee;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    line-height: 0.95;
+    text-align: center;
+    text-transform: uppercase;
+    outline: 3px dotted var(--paper-2);
+    outline-offset: -6px;
+    transform: rotate(4deg);
+  }
+
+  .postmark {
+    align-self: center;
+    padding: 10px 14px;
+    border: 2px solid var(--ink-route);
+    border-radius: 50%;
+    color: var(--ink-route);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    transform: rotate(-12deg);
+  }
+
+  .lines {
+    align-self: stretch;
+    display: grid;
+    gap: 18px;
+    margin-top: auto;
+  }
+
+  .lines i {
+    border-bottom: 1px solid var(--color-rule-strong);
+  }
+
+  /* ---------- 02 Luggage tag ---------- */
+  .tag {
+    position: relative;
+    width: min(100%, 460px);
+    padding: var(--space-2xl) var(--space-xl) var(--space-xl);
+    border-radius: 18px 18px 18px 18px;
+    clip-path: polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%);
+    background: var(--ink-sun);
+    color: var(--ink-night);
+  }
+
+  .tag .kicker {
+    color: var(--ink-night);
+  }
+
+  .tag-hole {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 4px rgb(20 33 61 / 0.25);
+  }
+
+  .tag h2 {
+    margin-block: var(--space-xs) var(--space-lg);
+  }
+
+  .tag-note {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+  }
+
+  .stickers {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-sm) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+
+  .stickers li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--paper-2);
+    color: var(--ink-night);
+    border: 2px solid var(--ink-night);
+    font-weight: 700;
+    transform: rotate(var(--r));
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  /* ---------- 03–05 Destinations ---------- */
+  .dest {
+    position: relative;
+    width: min(100%, 620px);
+  }
+
+  .dest-code {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(7rem, 3rem + 16vw, 17rem);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-ink);
+    margin-bottom: calc(var(--space-lg) * -1);
+    pointer-events: none;
+  }
+
+  .ticket {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .ticket:focus-within {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
+  .ticket-main {
+    padding: var(--space-lg) var(--space-xl) var(--space-lg) var(--space-lg);
+  }
+
+  .ticket-title {
+    margin-block: var(--space-xs) var(--space-sm);
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+  }
+
+  .ticket-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ticket-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .ticket-link:focus-visible {
+    outline: none;
+  }
+
+  .ticket-desc {
+    color: var(--color-muted);
+  }
+
+  .ticket-tags {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-md) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .ticket-tags li {
+    padding: 3px 8px;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 4px;
+  }
+
+  .ticket-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-lg) 0;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-left: 2px dashed var(--paper-2);
+  }
+
+  .ticket-code {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .ticket-enter {
+    font-weight: 700;
     font-size: var(--text-meta);
   }
 
+  .ticket:hover .ticket-stub {
+    background: var(--color-accent);
+  }
+
+  /* ---------- 06 Passport ---------- */
+  .scene--wide {
+    justify-content: center;
+  }
+
+  .passport {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+
+  .pp-page {
+    padding: var(--space-xl);
+  }
+
+  .pp-id {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ink-sky) 22%, var(--paper-2)), var(--paper-2));
+    border-right: 1.5px solid var(--color-rule-strong);
+  }
+
+  .pp-id h2 {
+    margin-block: var(--space-xs) var(--space-lg);
+  }
+
+  .pp-fields {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .pp-stamps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg);
+    align-content: center;
+  }
+
+  .pp-stamp {
+    padding: var(--space-md);
+    border: 3px double var(--ink);
+    border-radius: 14px;
+    color: color-mix(in srgb, var(--ink) 80%, var(--color-ink));
+    transform: rotate(var(--r));
+  }
+
+  .pp-stamp-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .pp-stamp-items {
+    margin-top: var(--space-xs);
+    font-size: var(--text-meta);
+    color: var(--color-ink);
+  }
+
+  :global(html.motion-ok) .pp-stamp {
+    opacity: 0;
+    transform: rotate(var(--r)) scale(1.6);
+  }
+
+  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp {
+    opacity: 1;
+    transform: rotate(var(--r)) scale(1);
+    transition: transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1), opacity 120ms linear;
+  }
+
+  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp:nth-child(2) { transition-delay: 250ms; }
+  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp:nth-child(3) { transition-delay: 500ms; }
+  :global(html.motion-ok) .passport:global(.stamped) .pp-stamp:nth-child(4) { transition-delay: 750ms; }
+
+  /* ---------- 07 Changing trains ---------- */
+  .trains {
+    width: min(100%, 560px);
+    padding: var(--space-xl);
+    border-radius: 14px;
+  }
+
+  .trains h2 {
+    margin-block: var(--space-xs) var(--space-lg);
+  }
+
+  .stubs {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .stub {
+    padding: var(--space-md) var(--space-sm);
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--ink-night);
+    position: relative;
+  }
+
+  .stub:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    z-index: 1;
+    border: 6px solid transparent;
+    border-left: 8px solid var(--color-ink);
+    transform: translateY(-50%);
+  }
+
+  .stub-stage {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .stub-tool {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.9rem;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-top: var(--space-2xs);
+  }
+
+  .trains-note {
+    margin-top: var(--space-lg);
+    color: var(--color-muted);
+  }
+
+  .trains-note a {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  /* ---------- Route bar ---------- */
+  .route-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    z-index: 200;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 24px);
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper-2) 92%, transparent);
+    box-shadow: 0 10px 30px -14px rgb(20 33 61 / 0.5), 0 0 0 1px var(--color-rule-strong);
+    backdrop-filter: blur(6px);
+  }
+
+  .route-bar ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .route-bar li {
+    display: flex;
+    align-items: center;
+  }
+
+  .route-bar li + li::before {
+    content: '';
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    margin-inline: 2px;
+    vertical-align: middle;
+    background: repeating-linear-gradient(90deg, var(--color-rule-strong) 0 3px, transparent 3px 6px);
+  }
+
+  .route-bar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .rb-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+  }
+
+  .route-bar a.past {
+    color: var(--color-ink);
+  }
+
+  .route-bar a.past .rb-dot {
+    background: var(--color-ink);
+  }
+
+  .route-bar a.on {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+
+  .route-bar a.on .rb-dot {
+    background: var(--color-accent-ink);
+    border-color: var(--color-accent-ink);
+  }
+
+  .route-bar a:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .rb-label {
+    display: none;
+  }
+
+  .route-bar a.on .rb-label {
+    display: inline;
+  }
+
+  @media (min-width: 72rem) {
+    .rb-label {
+      display: inline;
+    }
+  }
+
+  /* ---------- Small screens ---------- */
   @media (max-width: 56rem) {
-    .experience-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xl);
+    .scene {
+      align-items: flex-end;
+      padding-top: 30vh;
     }
 
-    .cap-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: var(--space-xl);
+    .scene--hero {
+      align-items: center;
+      padding-top: calc(var(--nav-height) + var(--space-lg));
+    }
+
+    .scene--hero .scene-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .scene-inner--right {
+      justify-content: flex-start;
+    }
+
+    .postcard,
+    .passport {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .postcard {
+      padding: var(--space-lg);
+    }
+
+    .postcard-side {
+      flex-direction: row;
+      align-items: center;
+      padding: var(--space-md) 0 0;
+      border-left: 0;
+      border-top: 1.5px solid var(--color-rule-strong);
+    }
+
+    .lines {
+      display: none;
+    }
+
+    .pp-id {
+      border-right: 0;
+      border-bottom: 1.5px solid var(--color-rule-strong);
+    }
+
+    .pp-page {
+      padding: var(--space-lg);
+    }
+
+    .scene--wide {
+      padding-top: calc(var(--nav-height) + var(--space-lg));
     }
   }
 
   @media (max-width: 30rem) {
-    .cap-grid {
+    .dest-code {
+      font-size: 6rem;
+      margin-bottom: -10px;
+    }
+
+    .pp-stamps,
+    .stubs {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .stub:not(:last-child)::after {
+      display: none;
+    }
+
+    .pass {
+      grid-template-columns: minmax(0, 1fr) 72px;
+    }
+
+    .pass-code {
+      font-size: 2.6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pass, .postcard, .tag, .ticket, .passport, .trains { transition: none; }
   }
 </style>
