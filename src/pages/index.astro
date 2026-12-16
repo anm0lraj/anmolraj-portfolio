@@ -15,7 +15,16 @@ import { capabilities, experience, hero, profile } from '../content/site';
     <div class="hero-main">
     <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
     <p class="hero-name" data-hero-line>{profile.name}</p>
-    <h1 id="hero-title" class="hero-title" data-hero-line>{hero.headline}</h1>
+    <h1 id="hero-title" class="hero-title" data-hero-line>
+      <span class="visually-hidden">{hero.headline}</span>
+      <span aria-hidden="true">
+        Designing{' '}
+        <span class="swap" data-swap>
+          {hero.rotating.map((w, i) => <span class:list={['swap-word', { on: i === 0 }]}>{w}</span>)}
+        </span>{' '}
+        into clear, scalable experiences.
+      </span>
+    </h1>
     <p class="hero-intro" data-hero-line>{hero.intro}</p>
     <div class="hero-actions" data-hero-line>
       <Button href="#work">Explore selected work</Button>
@@ -155,6 +164,26 @@ import { capabilities, experience, hero, profile } from '../content/site';
     line-height: 1.02;
     letter-spacing: -0.035em;
     max-width: 17ch;
+  }
+
+  .swap {
+    display: inline-grid;
+    vertical-align: bottom;
+    color: var(--color-accent);
+  }
+
+  .swap-word {
+    grid-area: 1 / 1;
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(0.3em);
+    transition: opacity 500ms var(--ease-out), filter 500ms var(--ease-out), transform 500ms var(--ease-out);
+  }
+
+  .swap-word.on {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 
   .hero-intro {

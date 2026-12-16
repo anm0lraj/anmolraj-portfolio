@@ -10,8 +10,32 @@ const motionOk = root.classList.contains('motion-ok');
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
+function heroName() {
+  const chars = document.querySelectorAll<HTMLElement>('[data-name] .ch');
+  if (!chars.length) return;
+  animate(chars, { y: ['110%', '0%'], opacity: [0, 1] }, { duration: 0.9, delay: stagger(0.035), ease: easeOut });
+}
+
+function heroSwap() {
+  const box = document.querySelector<HTMLElement>('[data-swap]');
+  if (!box) return;
+  const words = [...box.querySelectorAll<HTMLElement>('.swap-word')];
+  if (words.length < 2) return;
+  let i = 0;
+  let paused = false;
+  const line = box.closest('.hero-title') as HTMLElement | null;
+  line?.addEventListener('pointerenter', () => (paused = true));
+  line?.addEventListener('pointerleave', () => (paused = false));
+  setInterval(() => {
+    if (paused || document.hidden) return;
+    words[i].classList.remove('on');
+    i = (i + 1) % words.length;
+    words[i].classList.add('on');
+  }, 2600);
+}
+
 function heroIntro() {
-  const lines = document.querySelectorAll<HTMLElement>('[data-hero-line]');
+  const lines = document.querySelectorAll<HTMLElement>('[data.hero-title]');
   if (!lines.length) return;
   animate(
     lines,
@@ -77,6 +101,25 @@ function story() {
   scroll(render, { target: section, offset: ['start start', 'end end'] });
 }
 
+function journey() {
+  const section = document.querySelector<HTMLElement>('[data-journey]');
+  const fill = section?.querySelector<HTMLElement>('[data-journey-fill]');
+  if (!section || !fill) return;
+  const steps = [...section.querySelectorAll<HTMLElement>('[data-journey-step]')];
+  scroll(
+    (p: number) => {
+      fill.style.transform = `scaleY(${p})`;
+      const rail = fill.parentElement!.getBoundingClientRect();
+      const tip = rail.top + rail.height * p;
+      steps.forEach((s) => s.classList.toggle('is-past', s.getBoundingClientRect().top + 12 <= tip));
+    },
+    { target: section.querySelector('.j-wrap')!, offset: ['start 70%', 'end 60%'] },
+  );
+  inView(section.querySelectorAll('[data-journey-step]'), (el) => {
+    animate(el, { opacity: [0, 1], x: [-12, 0] }, { duration: 0.6, ease: easeOut });
+  }, { amount: 0.6 });
+}
+
 function caseProgress() {
   const bar = document.querySelector<HTMLElement>('[data-read-progress]');
   if (!bar) return;
@@ -122,10 +165,13 @@ function conceptFlow() {
 tocSpy();
 
 if (motionOk) {
+  heroName();
+  heroSwap();
   heroIntro();
   reveals();
   story();
   caseProgress();
   conceptFlow();
+  journey();
   root.classList.add('motion-ready');
 }

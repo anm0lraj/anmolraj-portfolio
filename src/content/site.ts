@@ -24,6 +24,8 @@ export const profile = {
 export const hero = {
   eyebrow: 'Product designer · Enterprise UX · Systems',
   headline: 'Designing complex products into clear, scalable experiences.',
+  /** The hero's swapping phrase: "Designing ___ into clear, scalable experiences." The first is the brief's own wording. */
+  rotating: ['complex products', 'enterprise workflows', 'design systems', 'AI-assisted tools'],
   intro:
     'I’m a Product Designer with 2.5+ years of experience working across enterprise products, design systems, and AI-assisted workflows. I enjoy simplifying complex business processes and connecting thoughtful UX with practical implementation.',
 };
