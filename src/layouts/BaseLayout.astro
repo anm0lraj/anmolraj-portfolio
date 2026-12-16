@@ -46,7 +46,7 @@ const ogImageUrl = ogImage && Astro.site ? new URL(ogImage, Astro.site).href : o
         var d = document.documentElement;
         var saved = null;
         try { saved = localStorage.getItem('theme'); } catch (e) {}
-        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var dark = saved ? saved === 'dark' : true; // Option C opens in dark
         d.setAttribute('data-theme', dark ? 'dark' : 'light');
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           d.classList.add('motion-ok');

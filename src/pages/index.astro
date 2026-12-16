@@ -14,17 +14,11 @@ import { capabilities, experience, hero, profile } from '../content/site';
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-grid" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </div>
+    <div class="floor" aria-hidden="true"><div class="floor-plane"></div></div>
     <div class="container hero-inner">
       <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
       <h1 id="hero-title" class="hero-h1">
-        <span class="hero-name" data-name>
-          {profile.name.split('').map((ch, i) => (
-            <span class="ch" style={`--i:${i}`}>{ch === ' ' ? '\u00a0' : ch}</span>
-          ))}
-        </span>
+        <span class="hero-name" data-scramble={profile.name}>{profile.name}</span>
         <span class="visually-hidden">, {hero.headline}</span>
         <span class="hero-line" aria-hidden="true" data-hero-line>
           Designing{' '}
@@ -41,6 +35,14 @@ import { capabilities, experience, hero, profile } from '../content/site';
         <Button href="/about" variant="secondary">About me</Button>
       </div>
     </div>
+  </section>
+
+  <section class="stack" aria-label="Complex to clear" data-stack>
+    {[0, 1, 2, 3, 4].map((i) => (
+      <p class:list={['stack-line', { solid: i === 2 }]} aria-hidden={i === 2 ? undefined : 'true'} data-stack-line style={`--dir:${i % 2 ? -1 : 1}`}>
+        Complex to clear. Complex to clear.
+      </p>
+    ))}
   </section>
 
   <StoryStage />
@@ -101,6 +103,60 @@ import { capabilities, experience, hero, profile } from '../content/site';
     border-bottom: 1px solid var(--color-rule);
   }
 
+  .floor {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 55%;
+    perspective: 520px;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to top, black 10%, transparent 95%);
+  }
+
+  .floor-plane {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -40%;
+    height: 180%;
+    transform: rotateX(62deg);
+    transform-origin: bottom;
+    background-image:
+      linear-gradient(to right, var(--color-rule-strong) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-rule-strong) 1px, transparent 1px);
+    background-size: 64px 64px;
+    animation: floor-move 9s linear infinite;
+  }
+
+  @keyframes floor-move {
+    to { background-position: 0 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floor-plane { animation: none; }
+  }
+
+  .stack {
+    padding-block: var(--space-3xl);
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .stack-line {
+    font-size: clamp(3rem, 1rem + 8vw, 8.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    will-change: transform;
+  }
+
+  .stack-line.solid {
+    color: var(--color-ink);
+  }
+
   .hero-grid {
     position: absolute;
     inset: 0;
@@ -140,6 +196,7 @@ import { capabilities, experience, hero, profile } from '../content/site';
 
   .hero-name {
     display: block;
+    font-variant-numeric: tabular-nums;
     font-size: clamp(3.75rem, 1rem + 11vw, 10.5rem);
     font-weight: 750;
     line-height: 0.92;
@@ -199,7 +256,61 @@ import { capabilities, experience, hero, profile } from '../content/site';
   }
 
   @media (max-width: 40rem) {
-    .hero-grid {
+    .floor {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 55%;
+    perspective: 520px;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to top, black 10%, transparent 95%);
+  }
+
+  .floor-plane {
+    position: absolute;
+    left: -50%;
+    right: -50%;
+    bottom: -40%;
+    height: 180%;
+    transform: rotateX(62deg);
+    transform-origin: bottom;
+    background-image:
+      linear-gradient(to right, var(--color-rule-strong) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-rule-strong) 1px, transparent 1px);
+    background-size: 64px 64px;
+    animation: floor-move 9s linear infinite;
+  }
+
+  @keyframes floor-move {
+    to { background-position: 0 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floor-plane { animation: none; }
+  }
+
+  .stack {
+    padding-block: var(--space-3xl);
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .stack-line {
+    font-size: clamp(3rem, 1rem + 8vw, 8.5rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    will-change: transform;
+  }
+
+  .stack-line.solid {
+    color: var(--color-ink);
+  }
+
+  .hero-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 

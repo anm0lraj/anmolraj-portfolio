@@ -16,6 +16,40 @@ function heroName() {
   animate(chars, { y: ['110%', '0%'], opacity: [0, 1] }, { duration: 0.9, delay: stagger(0.035), ease: easeOut });
 }
 
+function scramble() {
+  const el = document.querySelector<HTMLElement>('[data-scramble]');
+  if (!el) return;
+  const final = el.dataset.scramble ?? el.textContent ?? '';
+  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#/<>_=+*';
+  let frame = 0;
+  const total = 28;
+  const tick = () => {
+    frame++;
+    el.textContent = final
+      .split('')
+      .map((c, i) => (c === ' ' ? ' ' : frame > (i / final.length) * total + 6 ? c : glyphs[Math.floor(Math.random() * glyphs.length)]))
+      .join('');
+    if (frame < total + 8) requestAnimationFrame(tick);
+    else el.textContent = final;
+  };
+  tick();
+}
+
+function stackLines() {
+  const section = document.querySelector<HTMLElement>('[data-stack]');
+  if (!section) return;
+  const lines = [...section.querySelectorAll<HTMLElement>('[data-stack-line]')];
+  scroll(
+    (p: number) => {
+      lines.forEach((l) => {
+        const dir = Number(getComputedStyle(l).getPropertyValue('--dir')) || 1;
+        l.style.transform = `translateX(${(p - 0.5) * 30 * dir}%)`;
+      });
+    },
+    { target: section, offset: ['start end', 'end start'] },
+  );
+}
+
 function heroSwap() {
   const box = document.querySelector<HTMLElement>('[data-swap]');
   if (!box) return;
@@ -165,6 +199,8 @@ function conceptFlow() {
 tocSpy();
 
 if (motionOk) {
+  scramble();
+  stackLines();
   heroName();
   heroSwap();
   heroIntro();

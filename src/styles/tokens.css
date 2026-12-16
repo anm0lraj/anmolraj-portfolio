@@ -69,18 +69,18 @@
 
 /* Dark theme: same idea at night. Set by the toggle (data-theme) or the system preference. */
 :root[data-theme='dark'] {
-  --color-paper: #111216;
+  --color-paper: #100e17;
   --color-ink: #ececE8;
   --color-muted: #a0a2a9;
-  --color-accent: #7d95ff;
-  --color-accent-hover: #9aadff;
+  --color-accent: #a493ff;
+  --color-accent-hover: #bcafff;
   --color-accent-ink: #0d0e12;
-  --color-surface: #1a1c22;
-  --color-rule: #262830;
-  --color-rule-strong: #3a3d47;
-  --color-dark: #0a0b0e;
+  --color-surface: #19162a;
+  --color-rule: #272339;
+  --color-rule-strong: #3b3555;
+  --color-dark: #0a0910;
   --color-dark-rule: #23252d;
-  --color-focus: #8ea6ff;
+  --color-focus: #b4a6ff;
   --color-placeholder: #8d8f96;
   --color-placeholder-bg: #17181d;
   color-scheme: dark;
