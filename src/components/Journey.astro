@@ -1,0 +1,157 @@
+---
+/** Career journey, drawn as the visitor scrolls. Only facts Anmol confirmed. */
+const steps = [
+  { when: 'Mar 2024', title: 'Joined Ramco Systems as a UX Design Intern', body: 'Started on enterprise products, learning how operational software is really used.' },
+  { when: 'Jul 2024', title: 'Full time as a Product/UX Designer', body: 'Moved from intern to full time after four months.' },
+  { when: 'Along the way', title: 'Modernized six core SRP modules', body: 'From employee records to bulk invoicing, with reusable patterns across modules.' },
+  { when: 'Along the way', title: 'Contributed to the RXD Design System', body: 'Components, usage guidelines, colour tokens and accessibility.' },
+  { when: 'Along the way', title: 'Design tools: Figma, then Lovable, now Claude', body: 'My design workflow moved fully to Claude.' },
+  { when: '2026', title: 'Built the RXD portal with Claude', body: 'One place for components, a playground, documentation, AI-assisted upgrades and versions. Also designed aviation applications with Claude.' },
+  { when: 'Now', title: 'Bangalore, hybrid', body: 'Working from Ramco’s Bangalore office.' },
+];
+---
+
+<section class="journey container" aria-labelledby="journey-title" data-journey>
+  <header class="j-head" data-reveal>
+    <h2 id="journey-title">The journey so far</h2>
+    <p class="muted">From intern to building the tools my team designs with.</p>
+  </header>
+  <div class="j-wrap">
+  <span class="j-rail" aria-hidden="true"><span class="j-fill" data-journey-fill></span></span>
+  <ol class="j-list" role="list">
+    {steps.map((s, i) => (
+      <li class="j-step" data-journey-step class:list={{ last: i === steps.length - 1 }}>
+        <span class="j-dot" aria-hidden="true"></span>
+        <p class="j-when">{s.when}</p>
+        <div class="j-text">
+          <h3>{s.title}</h3>
+          <p class="muted">{s.body}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  </div>
+</section>
+
+<style>
+  .journey {
+    padding-top: var(--section-gap);
+  }
+
+  .j-head {
+    display: grid;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .j-wrap {
+    position: relative;
+  }
+
+  .j-list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .j-rail {
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: calc(10rem + 7px);
+    width: 2px;
+    background: var(--color-rule);
+  }
+
+  .j-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform-origin: top;
+  }
+
+  .j-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 10rem 16px minmax(0, 1fr);
+    column-gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .j-when {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: var(--text-meta);
+    font-weight: var(--weight-medium);
+    color: var(--color-muted);
+    text-align: right;
+    padding-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .j-dot {
+    grid-column: 2;
+    grid-row: 1;
+    position: relative;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    border-radius: 50%;
+    border: 2px solid var(--color-accent);
+    background: var(--color-paper);
+    transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+  }
+
+  .j-step.is-past .j-dot,
+  .j-step.last .j-dot {
+    background: var(--color-accent);
+  }
+
+  .j-text {
+    grid-column: 3;
+    grid-row: 1;
+    display: grid;
+    gap: var(--space-2xs);
+    max-width: 56ch;
+  }
+
+  .j-text h3 {
+    font-size: var(--text-h3);
+  }
+
+  :global(html.motion-ok) .j-fill {
+    transform: scaleY(0);
+  }
+
+  @media (max-width: 40rem) {
+    .j-rail {
+      left: 7px;
+    }
+
+    .j-step {
+      grid-template-columns: 16px minmax(0, 1fr);
+      column-gap: var(--space-md);
+    }
+
+    .j-dot {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+
+    .j-when {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: left;
+    }
+
+    .j-text {
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: var(--space-2xs);
+    }
+  }
+</style>

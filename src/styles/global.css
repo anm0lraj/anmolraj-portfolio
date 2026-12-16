@@ -15,8 +15,25 @@ html {
   scroll-padding-top: calc(var(--nav-height) + var(--space-lg));
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 body {
   overflow-x: clip;
+  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
   margin: 0;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -197,7 +214,9 @@ a:hover {
 html.motion-ok [data-hero-line],
 html.motion-ok [data-reveal]:not(:has([data-reveal-child])),
 html.motion-ok [data-reveal-child],
-html.motion-ok [data-flow-step] {
+html.motion-ok [data-flow-step],
+html.motion-ok [data-name] .ch,
+html.motion-ok [data-journey-step] {
   opacity: 0;
 }
 
