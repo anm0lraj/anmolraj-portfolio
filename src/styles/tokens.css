@@ -4,15 +4,15 @@
 
 :root {
   /* Colour (values from PORTFOLIO_BRIEF.md §5) */
-  --color-paper: #fafaf8;
-  --color-ink: #171717;
-  --color-muted: #666666;
-  --color-accent: #315efb;
-  --color-accent-hover: #1f47d6;
+  --color-paper: #f6f1e7;
+  --color-ink: #1d1a16;
+  --color-muted: #5f5850;
+  --color-accent: #d6452a;
+  --color-accent-hover: #b73519;
   --color-accent-ink: #fdfdfb;
-  --color-surface: #f1f2ef;
-  --color-rule: #e5e5e2;
-  --color-rule-strong: #cfcfca;
+  --color-surface: #ece3d3;
+  --color-rule: #e2d8c6;
+  --color-rule-strong: #cbbfa9;
   --color-dark: #17191f;
   --color-dark-ink: #f4f4f1;
   --color-dark-muted: #a9abb3;

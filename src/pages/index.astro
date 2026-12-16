@@ -2,9 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import StoryStage from '../components/StoryStage.astro';
 import Playground from '../components/Playground.astro';
 import Journey from '../components/Journey.astro';
+import Doors from '../components/Doors.astro';
 import { projects } from '../content/projects';
 import { capabilities, experience, hero, profile } from '../content/site';
 ---
@@ -14,12 +14,10 @@ import { capabilities, experience, hero, profile } from '../content/site';
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-grid" aria-hidden="true">
-      <span></span><span></span><span></span><span></span>
-    </div>
     <div class="container hero-inner">
       <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
       <h1 id="hero-title" class="hero-h1">
+        <span class="hi" data-hero-line>Hi, I’m</span>
         <span class="hero-name" data-name>
           {profile.name.split('').map((ch, i) => (
             <span class="ch" style={`--i:${i}`}>{ch === ' ' ? '\u00a0' : ch}</span>
@@ -43,7 +41,7 @@ import { capabilities, experience, hero, profile } from '../content/site';
     </div>
   </section>
 
-  <StoryStage />
+  <Doors />
 
   <section id="work" class="work container" aria-labelledby="work-title">
     <header class="section-head" data-reveal>
@@ -113,7 +111,7 @@ import { capabilities, experience, hero, profile } from '../content/site';
   }
 
   .hero-grid span {
-    border-left: 1px dashed var(--color-rule);
+    border-left: 1px dashed transparent;
   }
 
   .hero-grid span:last-child {
@@ -153,6 +151,14 @@ import { capabilities, experience, hero, profile } from '../content/site';
     display: inline-block;
   }
 
+  .hi {
+    display: block;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    font-weight: var(--weight-medium);
+    color: var(--color-muted);
+    margin-bottom: var(--space-xs);
+  }
+
   .hero-line {
     display: block;
     margin-top: var(--space-lg);
@@ -166,7 +172,14 @@ import { capabilities, experience, hero, profile } from '../content/site';
     position: relative;
     display: inline-grid;
     vertical-align: bottom;
-    color: var(--color-accent);
+    padding: 0 0.3em;
+    margin: 0.1em 0;
+    background: #fbe7a1;
+    color: #1d1a16;
+    transform: rotate(-2deg);
+    box-shadow: 0 3px 0 #1d1a16;
+    border: 2px solid #1d1a16;
+    border-radius: 6px;
   }
 
   .swap-word {
@@ -303,9 +316,18 @@ import { capabilities, experience, hero, profile } from '../content/site';
   }
 
   .cap {
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--color-ink);
+    padding: var(--space-lg);
+    background: #fbe7a1;
+    color: #1d1a16;
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.08);
+    transform: rotate(-1.2deg);
   }
+
+  .cap:nth-child(2) { background: #cfe8d6; transform: rotate(1deg); }
+  .cap:nth-child(3) { background: #f7cdbf; transform: rotate(-0.6deg); }
+  .cap:nth-child(4) { background: #cfdcf7; transform: rotate(1.4deg); }
+
+  .cap ul { color: #3d3830 !important; }
 
   .cap-title {
     font-size: var(--text-body);
