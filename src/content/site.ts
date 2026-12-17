@@ -14,7 +14,7 @@ export const profile = {
   location: 'Bangalore, India (hybrid)',
   education: {
     school: 'SASTRA University',
-    degree: 'B.E. in Computer Science Engineering',
+    degree: 'B.Tech in Computer Science Engineering',
     specialisation: 'Cyber Security and Blockchain Technology',
   },
   positioning:
