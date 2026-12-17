@@ -1,12 +1,15 @@
 ---
 import Fill from './Fill.astro';
+import { GlobeContact } from './keynote/GlobeContact';
+import '../styles/tw.css';
 import { contact, placeholders, profile } from '../content/site';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer" id="contact">
+  <GlobeContact client:visible />
   <div class="container footer-inner">
-    <h2 class="footer-head">Have a product challenge in mind? Let’s talk.</h2>
+    <h2 class="footer-head">Based in Bangalore. Let’s build something clear.</h2>
 
     <dl class="footer-contact">
       <div>
@@ -47,11 +50,18 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    background: var(--color-dark);
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    display: grid;
+    align-content: start;
+    background: radial-gradient(ellipse at 50% 120%, #1a1640, var(--color-dark) 60%);
     color: var(--color-dark-ink);
     padding-block: var(--section-gap) var(--space-xl);
     margin-top: var(--section-gap);
   }
+
+  .footer-inner { position: relative; z-index: 2; }
 
   .footer-head {
     font-size: var(--text-title);

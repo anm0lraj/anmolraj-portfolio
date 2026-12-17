@@ -1,26 +1,32 @@
-/* Hallmark · v2 · theme: custom · idea: "each project reads like a well-kept spec: indexed, structured, honest about what is still missing" · vibe: "editorial, quiet, exact, enterprise, typographic" · paper #FAFAF8 / ink #171717 / accent #315EFB (all from the brief) · face: Inter Variable (brief) · posture: Restrained · axes: light/grotesk/chromatic-blue */
-/* Hallmark · critique: type and hairlines carry the page; the only colour is the accent on links, focus and the primary action; placeholders are visibly unfinished, never dressed as content */
+/* Hallmark · v2 · theme: custom (world: keynote) · idea: "a night-time product keynote: Anmol walks on under a lamp, and each project launches on a dark stage" · vibe: "cinematic, dark, warm light, precise" · face: Inter Variable · posture: Expressive · axes: night/amber-lamp/violet-beam · components: Magic UI (MIT) and Aceternity-style islands */
+/* Hallmark · critique: light does the work: a lamp, beams, a border beam, a globe; every scene is one lit object on a dark stage */
 /* Hallmark · waive 54 · the hero role line `PRODUCT DESIGNER · ENTERPRISE UX · SYSTEMS` is specified verbatim in Anmol's brief §6 · the user's own words outrank the floor */
 
 :root {
   /* Colour (values from PORTFOLIO_BRIEF.md §5) */
-  --color-paper: #fafaf8;
-  --color-ink: #171717;
-  --color-muted: #666666;
-  --color-accent: #315efb;
-  --color-accent-hover: #1f47d6;
-  --color-accent-ink: #fdfdfb;
-  --color-surface: #f1f2ef;
-  --color-rule: #e5e5e2;
-  --color-rule-strong: #cfcfca;
-  --color-dark: #17191f;
+  --color-paper: #07080c;
+  --color-ink: #f2f1ee;
+  --color-muted: #9a9aa6;
+  --color-accent: #f5b45a;
+  --color-accent-hover: #ffc979;
+  --color-accent-ink: #1a1206;
+  --color-surface: #12131a;
+  --color-rule: #1f212b;
+  --color-rule-strong: #343746;
+  --color-dark: #050609;
   --color-dark-ink: #f4f4f1;
   --color-dark-muted: #a9abb3;
   --color-dark-rule: #2c2f38;
   --color-dark-accent: #8ea6ff;
-  --color-focus: #315efb;
-  --color-placeholder: #6b6b65;
-  --color-placeholder-bg: #f6f6f3;
+  --color-focus: #f5b45a;
+  --color-placeholder: #a7a7b2;
+  --color-placeholder-bg: #12131a;
+
+  --lamp: #f5b45a;
+  --beam: #8b7cf6;
+  --beam-2: #f5b45a;
+  --card: #0e0f15;
+  color-scheme: dark;
 
   /* Type */
   --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

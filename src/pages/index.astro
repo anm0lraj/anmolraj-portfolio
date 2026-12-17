@@ -1,309 +1,158 @@
 ---
+/**
+ * Home, as a night-time product keynote. Anmol walks on under a lamp; the RXD
+ * portal rises on a tilted screen; beams carry tools in and products out; the
+ * case studies launch as lit cards; skills orbit; the years trace a beam; and
+ * the footer ends on a globe lit at Bangalore.
+ * Islands: Magic UI (MIT, src/components/magicui) and Aceternity-style
+ * components written for this site (src/components/keynote).
+ */
+import '../styles/tw.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from '../components/Button.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import StoryStage from '../components/StoryStage.astro';
+import { Lamp } from '../components/keynote/Lamp';
+import { ContainerScroll } from '../components/keynote/ContainerScroll';
+import { PortalMock } from '../components/keynote/PortalMock';
+import { BeamFlow } from '../components/keynote/BeamFlow';
+import { Launches } from '../components/keynote/Launches';
+import { Orbit } from '../components/keynote/Orbit';
+import { TracingTimeline } from '../components/keynote/TracingTimeline';
+import { Dock } from '../components/keynote/Dock';
+import { Stage3D } from '../components/keynote/Stage3D';
+import Fill from '../components/Fill.astro';
 import { projects } from '../content/projects';
-import { capabilities, experience, hero, profile } from '../content/site';
+import { about, capabilities, experience, hero, placeholders, profile } from '../content/site';
+
+const hues = ['#315efb', '#0b8a81', '#f3ac2c'];
+const launches = projects.map((p, i) => ({
+  href: `/work/${p.slug}`,
+  no: p.number,
+  title: p.title,
+  body: p.cardDescription,
+  tags: p.tags.join(', '),
+  status: p.status?.label.toLowerCase(),
+  hue: hues[i % hues.length],
+}));
+
+const stageItems = launches.map((l, i) => ({ ...l, kind: i as 0 | 1 | 2 }));
+
+const inner = capabilities[0].items;
+const outer = [...capabilities[2].items, ...capabilities[3].items];
+
+const entries = [
+  { when: 'Mar 2024', title: 'Walked on stage', body: 'Joined Ramco Systems as a UX design intern.' },
+  { when: 'Jul 2024', title: 'Full time', body: 'Product/UX designer, full time.' },
+  { when: 'Along the way', title: 'Many products, one system', body: `${experience.points[0]}. ${experience.points[1]}.` },
+  { when: 'Recently', title: 'Design moved to Claude', body: `My design tools went ${about.toolShift.map((t) => t.tool).join(', then ')}. RXD component updates moved straight from Figma to the portal.` },
+  { when: 'Now', title: 'Aviation, designed with Claude', body: 'Aviation application designs made with Claude using Ramco’s components, patterns and layouts.' },
+];
+
+const dock: [string, string][] = [['#hello', 'Hello'], ['#stage', 'Stage'], ['#portal', 'Portal'], ['#flow', 'Flow'], ['#launches', 'Work'], ['#orbit', 'Skills'], ['#years', 'Years'], ['#contact', 'Contact']];
 ---
 
 <BaseLayout
   title={profile.name}
   description="Anmol Raj is a Product Designer at Ramco Systems in Bangalore, designing enterprise workflows, design systems and AI-assisted experiences."
 >
-  <section class="hero container" aria-labelledby="hero-title">
-    <div class="hero-main">
-    <p class="hero-role" data-hero-line>{hero.eyebrow}</p>
-    <p class="hero-name" data-hero-line>{profile.name}</p>
-    <h1 id="hero-title" class="hero-title" data-hero-line>{hero.headline}</h1>
-    <p class="hero-intro" data-hero-line>{hero.intro}</p>
-    <div class="hero-actions" data-hero-line>
-      <Button href="#work">Explore selected work</Button>
-      <Button href="/about" variant="secondary">About me</Button>
-    </div>
-    </div>
-    <nav class="hero-index" aria-label="Case studies" data-hero-line>
-      <p class="hero-index-label">Case studies</p>
-      <ol role="list">
-        {projects.map((p) => (
-          <li>
-            <a href={`/work/${p.slug}`}>
-              <span class="hi-n">{p.number}</span>
-              <span>{p.title}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
+  <section id="hello" class="kn-hero" aria-label="Introduction">
+    <Lamp client:load name={profile.name} headline={hero.headline} sub={`${profile.role} at ${profile.company}, ${profile.location.replace(' (hybrid)', '')}. ${profile.experience} of enterprise UX, design systems and AI-assisted work.`} />
   </section>
 
-  <StoryStage />
+  <Stage3D client:visible items={stageItems} />
 
-  <section id="work" class="work container" aria-labelledby="work-title">
-    <header class="section-head" data-reveal>
-      <h2 id="work-title">Selected work</h2>
-      <p class="muted">Three projects, one thread: turning complexity into structure people can rely on.</p>
-    </header>
-    <div class="work-list">
-      {projects.map((project, i) => (
-        <div data-reveal>
-          <ProjectCard project={project} flip={i % 2 === 1} />
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="experience" aria-labelledby="experience-title">
-    <div class="container experience-grid" data-reveal>
-      <div data-reveal-child>
-        <h2 id="experience-title">{experience.company}</h2>
-        <p class="experience-meta">{experience.duration}, {profile.location}</p>
-        <ol class="timeline" role="list">
-          {experience.timeline.map((t) => (
-            <li>
-              <span class="tl-role">{t.role}</span>
-              <span class="muted">{t.period}</span>
-            </li>
-          ))}
-        </ol>
+  <section id="portal" class="kn-scene" aria-labelledby="portal-h">
+    <ContainerScroll client:visible>
+      <div slot="title">
+        <p class="kn-kicker">First on stage</p>
+        <h2 id="portal-h" class="kn-h2">The RXD portal. Every component, one source of truth.</h2>
+        <p class="kn-lead">Showcase, playground, docs, AI-assisted upgrades with a current-versus-updated compare, and automatic versions. Built with Claude.</p>
       </div>
-      <ul class="rule-list experience-list" role="list">
-        {experience.points.map((point) => <li data-reveal-child>{point}</li>)}
-      </ul>
-    </div>
+      <PortalMock />
+    </ContainerScroll>
+    <p class="kn-note container">Illustrative mock-up, not a screenshot. <Fill text={placeholders.recording} /></p>
   </section>
 
-  <section class="capabilities container" aria-labelledby="capabilities-title">
-    <header class="section-head" data-reveal>
-      <h2 id="capabilities-title">What I bring to a team</h2>
-    </header>
-    <div class="cap-grid" data-reveal>
-      {capabilities.map((cap) => (
-        <div class="cap" data-reveal-child>
-          <h3 class="cap-title">{cap.group}</h3>
-          <ul role="list">
-            {cap.items.map((item) => <li>{item}</li>)}
-          </ul>
-        </div>
-      ))}
-    </div>
-    <p class="cap-note muted">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+  <section id="flow" class="kn-scene container" aria-labelledby="flow-h">
+    <p class="kn-kicker">How the work moves</p>
+    <h2 id="flow-h" class="kn-h2">Tools in. Products out.</h2>
+    <BeamFlow client:visible tools={about.toolShift.map((t) => t.tool)} products={['SRP', 'HRP', 'ERP', 'Logistics', 'Aviation']} />
   </section>
+
+  <section id="launches" class="kn-scene container" aria-labelledby="launches-h">
+    <p class="kn-kicker">Three launches</p>
+    <h2 id="launches-h" class="kn-h2">The work.</h2>
+    <Launches client:visible items={launches} />
+  </section>
+
+  <section id="orbit" class="kn-scene container" aria-labelledby="orbit-h">
+    <p class="kn-kicker">In orbit</p>
+    <h2 id="orbit-h" class="kn-h2">What I bring, and what I build with.</h2>
+    <Orbit client:visible inner={inner} outer={outer} />
+    <ul class="visually-hidden">{[...inner, ...outer].map((s) => <li>{s}</li>)}</ul>
+    <p class="kn-lead kn-center">The AI tools speed up exploration and prototyping. Design judgement stays with me.</p>
+  </section>
+
+  <section id="years" class="kn-scene container" aria-labelledby="years-h">
+    <p class="kn-kicker">{experience.company}, {experience.duration}</p>
+    <h2 id="years-h" class="kn-h2">The story so far.</h2>
+    <TracingTimeline client:visible entries={entries} />
+  </section>
+
+  <Dock client:load items={dock} />
 </BaseLayout>
 
-<style>
-  /* Hero */
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
-    gap: var(--space-2xl);
-    align-items: end;
-    padding-block: clamp(var(--space-2xl), 8vh, var(--space-3xl)) clamp(var(--space-2xl), 10vh, var(--space-4xl));
+<noscript>
+  <style>
+    [style*='opacity:0'], [style*='opacity: 0'] { opacity: 1 !important; filter: none !important; transform: none !important; }
+  </style>
+</noscript>
+
+<style is:global>
+  .kn-hero { margin-top: calc(-1 * var(--nav-height)); }
+  .kn-scene { padding-block: clamp(80px, 12vh, 160px); }
+  .kn-kicker { font-size: var(--text-meta); font-weight: 600; color: var(--lamp); }
+  .kn-h2 { margin-top: 10px; margin-bottom: 40px; font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.4rem); font-weight: 750; letter-spacing: -0.045em; line-height: 1; max-width: 18ch; background: linear-gradient(180deg, #fff 30%, #9a9aa6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #portal .kn-h2 { margin-inline: auto; margin-bottom: 16px; }
+  .kn-lead { font-size: var(--text-lead); color: var(--color-muted); max-width: 52ch; margin-inline: auto; }
+  .kn-center { text-align: center; margin-top: 24px; }
+  .kn-note { margin-top: -40px; text-align: center; font-size: var(--text-small); color: var(--color-muted); }
+  .kn-name { font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem); font-weight: 600; color: var(--lamp); letter-spacing: 0.01em; }
+  .kn-headline { margin: 14px auto 0; font-size: clamp(2.4rem, 1.2rem + 4.2vw, 5rem); font-weight: 750; letter-spacing: -0.05em; line-height: 1; max-width: 16ch; background: linear-gradient(180deg, #fff 40%, #a8a6b6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .kn-headline span { background: inherit; -webkit-background-clip: text; background-clip: text; }
+  .kn-sub { margin-top: 20px; max-width: 46ch; color: var(--color-muted); font-size: var(--text-lead); }
+  .kn-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--color-rule-strong); color: var(--color-ink); font-weight: 600; text-decoration: none; transition: transform 200ms var(--ease-out), background-color 200ms; }
+  .kn-btn:hover { transform: translateY(-2px); background: var(--color-surface); color: var(--color-ink); }
+  .kn-btn--lit { background: var(--lamp); border-color: var(--lamp); color: var(--color-accent-ink); box-shadow: 0 0 40px -8px var(--lamp); }
+  .kn-btn--lit:hover { background: var(--color-accent-hover); color: var(--color-accent-ink); }
+  .kn-btn:focus-visible, .kn-launch:focus-visible, .kn-dock-item:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+  .kn-launch, .kn-launch:hover { color: inherit; text-decoration: none; }
+  .kn-stage { position: relative; }
+  html.motion-ok .kn-stage { height: 320vh; }
+  .kn-stage-pin { position: relative; min-height: 100vh; overflow: hidden; }
+  html.motion-ok .kn-stage-pin { position: sticky; top: 0; height: 100vh; }
+  .kn-stage-canvas { position: absolute; inset: 0; }
+  .kn-stage-canvas canvas { width: 100% !important; height: 100% !important; display: block; }
+  .kn-stage-copy { position: relative; z-index: 2; width: min(var(--container), 100% - 2 * var(--gutter)); margin-inline: auto; padding-top: calc(var(--nav-height) + 48px); pointer-events: none; }
+  .kn-stage-copy .kn-h2 { margin-bottom: 24px; max-width: 11ch; }
+  .kn-stage-list { list-style: none; padding: 0; margin: 0; position: relative; max-width: 360px; }
+  .kn-stage-list li { pointer-events: auto; padding: 20px 22px; border-radius: 20px; background: rgb(14 15 21 / 0.82); backdrop-filter: blur(8px); border: 1px solid var(--color-rule-strong); box-shadow: inset 3px 0 0 var(--hue); }
+  html.motion-ok .kn-stage-list li { position: absolute; top: 0; left: 0; right: 0; opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out), visibility 0s 400ms; }
+  html.motion-ok .kn-stage-list li.on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  html:not(.motion-ok) .kn-stage-list { display: grid; gap: 12px; }
+  .kn-stage-no { font-size: var(--text-small); color: var(--color-muted); }
+  .kn-stage-title { margin-top: 6px; font-size: 1.6rem; font-weight: 750; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+  .kn-stage-body { margin-block: 10px 16px; color: #b9b9c4; font-size: 15px; line-height: 1.5; }
+  @media (max-width: 44rem) {
+    .kn-stage-copy { padding-top: calc(var(--nav-height) + 24px); }
+    .kn-stage-copy .kn-h2 { font-size: 2rem; }
+    html.motion-ok .kn-stage-list { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 96px; top: auto; max-width: none; }
+    html.motion-ok .kn-stage-list li { top: auto; bottom: 0; }
+    .kn-stage-body { display: none; }
+    html.motion-ok .kn-stage-copy { position: absolute; inset: 0; width: auto; }
+    .kn-stage-copy > .kn-kicker, .kn-stage-copy > .kn-h2 { margin-inline: var(--gutter); }
   }
-
-  .hero-index-label {
-    font-size: var(--text-small);
-    color: var(--color-muted);
-    padding-bottom: var(--space-xs);
-    border-bottom: 1px solid var(--color-ink);
-  }
-
-  .hero-index ol {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .hero-index a {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    gap: var(--space-xs);
-    padding-block: var(--space-sm);
-    border-bottom: 1px solid var(--color-rule);
-    font-size: var(--text-meta);
-    font-weight: var(--weight-medium);
-    line-height: 1.35;
-    text-decoration: none;
-  }
-
-  .hi-n {
-    color: var(--color-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .hero-index a:hover .hi-n {
-    color: var(--color-accent);
-  }
-
-  .hero-role {
-    font-size: var(--text-small);
-    font-weight: var(--weight-medium);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-  }
-
-  .hero-name {
-    margin-top: var(--space-lg);
-    font-size: var(--text-lead);
-    font-weight: var(--weight-bold);
-  }
-
-  .hero-title {
-    margin-top: var(--space-xs);
-    font-size: var(--text-hero);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-    max-width: 17ch;
-  }
-
-  .hero-intro {
-    margin-top: var(--space-lg);
-    font-size: var(--text-lead);
-    color: var(--color-muted);
-    max-width: 56ch;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-sm);
-    margin-top: var(--space-xl);
-  }
-
-  /* Section heads */
-  .section-head {
-    display: grid;
-    gap: var(--space-sm);
-    margin-bottom: var(--space-xl);
-  }
-
-  .section-head p {
-    max-width: 52ch;
-  }
-
-  /* Work */
-  .work {
-    padding-top: var(--section-gap);
-  }
-
-  .work-list > div:last-child :global(.card) {
-    border-bottom: 1px solid var(--color-rule);
-  }
-
-  /* Experience */
-  .experience {
-    margin-top: var(--section-gap);
-    padding-block: var(--space-3xl);
-    background: var(--color-surface);
-  }
-
-  .experience-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-
-  .experience-meta {
-    margin-top: var(--space-sm);
-    font-weight: var(--weight-medium);
-  }
-
-  .timeline {
-    list-style: none;
-    padding: 0;
-    margin: var(--space-lg) 0 0;
-    display: grid;
-    gap: var(--space-sm);
-  }
-
-  .timeline li {
-    display: grid;
-    padding-left: var(--space-md);
-    border-left: 2px solid var(--color-rule-strong);
-    font-size: var(--text-meta);
-  }
-
-  .timeline li:first-child {
-    border-left-color: var(--color-accent);
-  }
-
-  .tl-role {
-    font-weight: var(--weight-medium);
-  }
-
-  .experience-list {
-    max-width: none;
-    font-size: var(--text-lead);
-  }
-
-  .experience-list li {
-    border-top-color: var(--color-rule-strong);
-  }
-
-  .experience-list li:last-child {
-    border-bottom-color: var(--color-rule-strong);
-  }
-
-  /* Capabilities */
-  .capabilities {
-    padding-top: var(--section-gap);
-  }
-
-  .cap-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-lg);
-  }
-
-  .cap {
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--color-ink);
-  }
-
-  .cap-title {
-    font-size: var(--text-body);
-    letter-spacing: -0.01em;
-  }
-
-  .cap ul {
-    list-style: none;
-    padding: 0;
-    margin-top: var(--space-md);
-    display: grid;
-    gap: var(--space-xs);
-    color: var(--color-muted);
-  }
-
-  .cap-note {
-    margin-top: var(--space-xl);
-    font-size: var(--text-meta);
-  }
-
-  @media (max-width: 56rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .hero-index {
-      display: none;
-    }
-
-    .experience-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xl);
-    }
-
-    .cap-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      row-gap: var(--space-xl);
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .cap-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
+  .kn-globe canvas { width: 100% !important; height: 100% !important; display: block; }
+  .kn-dock { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 200; max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; padding: 8px; border-radius: 22px; background: rgb(14 15 21 / 0.8); backdrop-filter: blur(12px); border: 1px solid var(--color-rule-strong); }
+  .kn-dock-item { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 14px; background: #181a22; color: var(--color-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; transform-origin: bottom; }
+  .kn-dock-item:hover { background: #23252f; color: #fff; }
+  @media (max-width: 40rem) { .kn-dock-item { padding: 0 10px; font-size: 13px; } }
 </style>
